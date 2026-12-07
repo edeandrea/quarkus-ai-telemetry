@@ -8,7 +8,7 @@
 	-->
 	<groupId>io.quarkiverse.aitelemetry</groupId>
 	<artifactId>quarkus-ai-telemetry-bom</artifactId>
-	<version>0.11.0</version>
+	<version>999-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>Quarkus AI Telemetry - BOM</name>
 	<description>Centralized dependencyManagement for the Quarkus AI Telemetry project</description>
@@ -26,7 +26,7 @@
 		<connection>scm:git:git@github.com:quarkiverse/quarkus-ai-telemetry.git</connection>
 		<developerConnection>scm:git:git@github.com:quarkiverse/quarkus-ai-telemetry.git</developerConnection>
 		<url>https://github.com/quarkiverse/quarkus-ai-telemetry</url>
-		<tag>0.11.0</tag>
+		<tag>HEAD</tag>
 	</scm>
 
 	<issueManagement>
