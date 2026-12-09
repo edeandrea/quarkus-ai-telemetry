@@ -2,13 +2,51 @@
 
 include::../includes/attributes.adoc[]
 
-Releases up to 0.10.0 were published as `io.quarkiverse.langfuse:quarkus-langfuse`, with the `quarkus.langfuse.*` configuration prefix and the `com.langfuse.*` and `io.quarkiverse.langfuse` Java packages. The extension is now published as `io.quarkiverse.aitelemetry:quarkus-ai-telemetry-langfuse`. An https://docs.openrewrite.org[OpenRewrite] recipe applies the whole change in one run.
+Releases up to 0.10.0 were published as `io.quarkiverse.langfuse:quarkus-langfuse`, with the `quarkus.langfuse.*` configuration prefix and the `com.langfuse.*` and `io.quarkiverse.langfuse` Java packages. The extension is now published as `io.quarkiverse.aitelemetry:quarkus-ai-telemetry-langfuse`.
 
-NOTE: `quarkus update` does not apply this recipe. It looks recipes up through the coordinates a project currently depends on, and the extension registry lists the old coordinates only up to 0.10.0. Run the recipe with the OpenRewrite build plugin as shown below.
+== Using `quarkus update` (Recommended)
 
-IMPORTANT: The renamed artifacts require Quarkus 4.0 or later and Java 21 or later (see xref:langfuse/compatibility.adoc[Compatibility]). The recipe renames coordinates, keys and packages, but it does not upgrade Quarkus. A project still on Quarkus 3, which means the 0.9.x line of the extension or earlier, should move to Quarkus 4 first (for example with `quarkus update`) and then run the recipe. Otherwise the migrated project fails at startup.
+`quarkus update` is the recommended way to migrate projects that currently depend on `io.quarkiverse.langfuse:quarkus-langfuse`. When you run `quarkus update`, Quarkus detects the extension upgrade in the extension registry and automatically runs an https://docs.openrewrite.org[OpenRewrite] migration recipe (`io.quarkiverse.aitelemetry.migration.MigrateFromQuarkusLangfuse`) that updates Maven or Gradle dependencies, configuration keys, environment variables in repository files, and Java and Kotlin sources.
 
-== Running the recipe
+`quarkus update` applies when:
+
+* Your project currently depends on `io.quarkiverse.langfuse:quarkus-langfuse` (0.10.0 or earlier).
+* Your project imports a Quarkus platform BOM.
+
+A project still on Quarkus 3 (extension version 0.9.x or earlier) receives both the Quarkus 4 platform upgrade and the extension migration in the same `quarkus update` run.
+
+=== CLI
+
+[source,shell]
+----
+quarkus update
+----
+
+=== Maven
+
+[source,shell]
+----
+./mvnw io.quarkus.platform:quarkus-maven-plugin:update
+----
+
+=== Gradle
+
+[source,shell]
+----
+./gradlew quarkusUpdate
+----
+
+=== The legacy bridge extension
+
+Releases of `io.quarkiverse.langfuse:quarkus-langfuse` from 0.11.1 onward are published as a legacy bridge extension. The bridge exists solely so `quarkus update` and the extension registry can detect an upgrade path from the old coordinates and invoke the migration recipe. It contains no runtime logic of its own and delegates to `quarkus-ai-telemetry-langfuse`. If a project depends on the bridge directly (for example, after a Dependabot or Renovate dependency update), every build logs a warning (`io.quarkiverse.langfuse:quarkus-langfuse has moved to io.quarkiverse.aitelemetry:quarkus-ai-telemetry-langfuse...`). The bridge dependency should be replaced by `io.quarkiverse.aitelemetry:quarkus-ai-telemetry-langfuse` by running the OpenRewrite recipe.
+
+== Running the OpenRewrite recipe directly (Fallback)
+
+Run the recipe directly with the OpenRewrite build plugin if:
+
+* The project was already updated to a bridge version of `io.quarkiverse.langfuse:quarkus-langfuse` (such as via a Dependabot or Renovate pull request).
+* The project does not import a Quarkus platform BOM.
+* `quarkus update` is not an option in your build environment.
 
 Commit or stash your changes first, so the diff only holds what the recipe did.
 

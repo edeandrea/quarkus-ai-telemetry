@@ -16,7 +16,9 @@ In progress. The entry-point recipe `MigrateFromQuarkusLangfuse` composes all th
 
 ## Usage
 
-Run the recipe with the OpenRewrite build plugin, from a clean working tree:
+`quarkus update` automatically runs this recipe when upgrading a project that depends on `io.quarkiverse.langfuse:quarkus-langfuse`.
+
+To run the recipe directly with the OpenRewrite build plugin (for example, if the project was already updated to the bridge extension or does not use a Quarkus platform BOM), execute:
 
 ```shell
 mvn org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run \
@@ -24,7 +26,7 @@ mvn org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run \
   -Drewrite.activeRecipes=io.quarkiverse.aitelemetry.migration.MigrateFromQuarkusLangfuse
 ```
 
-`quarkus update` does not find this recipe: the extension registry lists the old coordinates only up to 0.10.0. The Gradle init script, what the recipe changes, its limits and the manual steps are in [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html).
+The Gradle init script, what the recipe changes, its limits and manual steps are in [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html).
 
 ## Versioning
 
