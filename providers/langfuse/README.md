@@ -47,7 +47,7 @@ The Langfuse v4 OpenAPI spec uses the `const` keyword (an OpenAPI 3.1 feature) w
 
 ### Migrating from `quarkus-langfuse`
 
-Releases up to 0.10.0 were published as `io.quarkiverse.langfuse:quarkus-langfuse`, with the `quarkus.langfuse.*` configuration prefix and the `com.langfuse.*` and `io.quarkiverse.langfuse` Java packages. The `quarkus-ai-telemetry-migration` OpenRewrite recipe migrates dependencies, configuration, environment variables in repository files and Java and Kotlin sources in one run. See [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html) for the commands, the limits and the steps to follow by hand.
+Releases up to 0.10.0 were published as `io.quarkiverse.langfuse:quarkus-langfuse`, with the `quarkus.langfuse.*` configuration prefix and the `com.langfuse.*` and `io.quarkiverse.langfuse` Java packages. Running `quarkus update` migrates dependencies, configuration, environment variables in repository files and Java and Kotlin sources in one run using OpenRewrite. See [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html) for details, fallback commands, limits and manual steps.
 
 The extension capability is now `io.quarkiverse.aitelemetry.langfuse`. The extension still provides the old `io.quarkiverse.langfuse` capability for compatibility, but it is deprecated and will be removed in a future release.
 
