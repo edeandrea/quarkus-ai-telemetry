@@ -15,9 +15,11 @@ import org.junit.jupiter.api.TestMethodOrder;
 
 import io.quarkiverse.aitelemetry.langfuse.api.LangfuseApi;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableCreateDashboardWidgetRequest;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidget;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetChartType;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetMetric;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetMetricAggregation;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetRead;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetView;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableUpdateDashboardWidgetRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableDashboardWidgets.UnstableDashboardWidgetsApi.APIUnstableDashboardWidgetsCreateRequest;
@@ -72,7 +74,8 @@ class UnstableDashboardWidgetsApiAsyncTest {
                         .widgetId(widgetId)
                         .build()))
                 .succeedsWithin(Duration.ofSeconds(5))
-                .satisfies(widget -> assertThat(widget.getName()).isEqualTo(WIDGET_NAME));
+                .extracting(UnstableDashboardWidgetRead::getUnstableDashboardWidget)
+                .returns(WIDGET_NAME, UnstableDashboardWidget::getName);
     }
 
     @Test
@@ -83,8 +86,9 @@ class UnstableDashboardWidgetsApiAsyncTest {
                         .build()))
                 .succeedsWithin(Duration.ofSeconds(5))
                 .satisfies(list -> assertThat(list.getData())
-                        .isNotEmpty()
-                        .anyMatch(w -> widgetId.equals(w.getId())));
+                        .extracting(UnstableDashboardWidgetRead::getActualInstance)
+                        .anyMatch(value -> (value instanceof UnstableDashboardWidget widget)
+                                && widgetId.equals(widget.getId())));
     }
 
     @Test

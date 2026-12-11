@@ -117,6 +117,11 @@
 								<nameMapping>true=whenTrue</nameMapping>
 								<nameMapping>false=whenFalse</nameMapping>
 							</nameMappings>
+							<injectModelVendorExtensions>
+								<extension>unstableDashboardWidgetRead.x-widget-read=true</extension>
+								<extension>unstableWidgetDefinition.x-widget-definition=true</extension>
+								<extension>unstableDashboardWidget.definition.x-skip-null=true</extension>
+							</injectModelVendorExtensions>
 							<configOptions>
 								<library>native</library>
 								<useJackson3>true</useJackson3>

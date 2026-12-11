@@ -171,10 +171,12 @@ The `LangfuseApi` bean provides access to the full [Langfuse public API](https:/
 | `blobStorageIntegrations()` | Manage blob storage integrations |
 | `scim()` | SCIM user provisioning |
 | `feedback()` | Submit feedback about Langfuse features |
-| `unstableDashboardWidgets()` | Create, list, update, and delete dashboard widgets (unstable) |
+| `unstableDashboardWidgets()` | Create, get, list, update, and delete dashboard widgets (unstable) |
 | `unstableDashboards()` | Create, list, update, and delete dashboards with placements (unstable) |
 | `skills()` | Manage skills, their versions, labels and file contents |
 | `trace()` | Trace delete endpoints (reads are unavailable in v4 events_only mode; use `observations()`) |
+
+Langfuse 4.94.0 returns an `UnstableDashboardWidgetRead` for a widget GET and for each item in a widget LIST. Use `getActualInstance()` to distinguish an `UnstableDashboardWidget` from an `UnstableInvalidDashboardWidget` when reading saved widgets.
 
 ## OpenTelemetry Integration
 

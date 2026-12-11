@@ -18,6 +18,7 @@ import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidget;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetChartType;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetMetric;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetMetricAggregation;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetRead;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetView;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableUpdateDashboardWidgetRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableDashboardWidgets.UnstableDashboardWidgetsApi.APIUnstableDashboardWidgetsCreateRequest;
@@ -70,6 +71,7 @@ class UnstableDashboardWidgetsApiTest {
                 APIUnstableDashboardWidgetsGetRequest.newBuilder()
                         .widgetId(widgetId)
                         .build()))
+                .extracting(UnstableDashboardWidgetRead::getUnstableDashboardWidget)
                 .extracting(UnstableDashboardWidget::getId, UnstableDashboardWidget::getName)
                 .containsExactly(widgetId, WIDGET_NAME);
     }
@@ -81,8 +83,9 @@ class UnstableDashboardWidgetsApiTest {
                 APIUnstableDashboardWidgetsListRequest.newBuilder()
                         .build()))
                 .satisfies(list -> assertThat(list.getData())
-                        .isNotEmpty()
-                        .anyMatch(w -> widgetId.equals(w.getId())));
+                        .extracting(UnstableDashboardWidgetRead::getActualInstance)
+                        .anyMatch(value -> (value instanceof UnstableDashboardWidget widget)
+                                && widgetId.equals(widget.getId())));
     }
 
     @Test
