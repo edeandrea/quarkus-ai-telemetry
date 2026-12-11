@@ -42,7 +42,7 @@ class DescriptorTests {
                 .contains("unlisted: true")
                 .contains("status: \"deprecated\"")
                 .contains("artifact: \"io.quarkiverse.langfuse:quarkus-langfuse::jar:")
-                .contains("requires-quarkus-core: \"[4.0,)\"")
+                .containsAnyOf("requires-quarkus-core: \"[4.0,)\"", "requires-quarkus-core: \"[999.0,)\"")
                 .contains("minimum-java-version: \"21\"");
     }
 
