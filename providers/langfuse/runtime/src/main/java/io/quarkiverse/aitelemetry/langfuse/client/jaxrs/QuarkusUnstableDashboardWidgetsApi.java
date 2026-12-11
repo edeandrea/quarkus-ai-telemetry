@@ -14,6 +14,7 @@ import jakarta.ws.rs.core.MediaType;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableCreateDashboardWidgetRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidget;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetList;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDashboardWidgetRead;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableDeleteDashboardWidgetResponse;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableUpdateDashboardWidgetRequest;
 
@@ -66,14 +67,14 @@ public interface QuarkusUnstableDashboardWidgetsApi
     @GET
     @Path("/api/public/unstable/dashboard-widgets/{widgetId}")
     @Produces(MediaType.APPLICATION_JSON)
-    UnstableDashboardWidget unstableDashboardWidgetsGet(
+    UnstableDashboardWidgetRead unstableDashboardWidgetsGet(
             @PathParam("widgetId") String widgetId);
 
     /**
      * Get a dashboard widget by id.
      */
     @Override
-    default UnstableDashboardWidget unstableDashboardWidgetsGet(
+    default UnstableDashboardWidgetRead unstableDashboardWidgetsGet(
             APIUnstableDashboardWidgetsGetRequest apiRequest) {
         return unstableDashboardWidgetsGet(apiRequest.widgetId());
     }
