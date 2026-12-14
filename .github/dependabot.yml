@@ -2,12 +2,30 @@ version: 2
 updates:
   - package-ecosystem: maven
     directory: /
+    exclude-paths:
+      - "migration/**"
     schedule:
       interval: weekly
     ignore:
-      # don't update Quarkus automatically: the baseline is chosen deliberately so the extension stays usable with
-      # tooling on that Quarkus line. Bump quarkus.version by hand when moving the baseline.
+      # Allow Quarkus 4.0.x patches. Raise both limits when moving the baseline manually.
       - dependency-name: io.quarkus:*
+        versions: ["[4.1.0,)"]
+    cooldown:
+      default-days: 3
+
+  - package-ecosystem: maven
+    directory: /migration
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: io.quarkus:*
+        versions: ["[4.1.0,)"]
+      # Stay on the Kotlin compiler line used by rewrite-kotlin.
+      - dependency-name: org.jetbrains.kotlin:kotlin-compiler-embeddable
+        versions: ["[2.4.0,)"]
+      # The 3.38.0 BOM imports rewrite-bom 8.91.0, which is unavailable on Maven Central.
+      - dependency-name: org.openrewrite.recipe:rewrite-recipe-bom
+        versions: ["[3.38.0,)"]
     cooldown:
       default-days: 3
 
