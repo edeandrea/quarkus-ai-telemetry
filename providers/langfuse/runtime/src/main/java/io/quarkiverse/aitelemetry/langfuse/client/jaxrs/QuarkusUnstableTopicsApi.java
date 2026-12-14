@@ -13,9 +13,10 @@ import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicAssignmentList
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicFacet;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicFacetList;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicList;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicMap;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicMapKind;
+import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicMapList;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicResultsOrderBy;
-import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicRule;
-import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicRuleList;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicSummaryList;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicWithStatus;
 import io.quarkiverse.aitelemetry.langfuse.api.model.UnstableTopicsOrderBy;
@@ -34,11 +35,15 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     UnstableTopicWithStatus unstableTopicsGet(
             @PathParam("topicStableId") String topicStableId,
             @QueryParam("fromTimestamp") OffsetDateTime fromTimestamp,
-            @QueryParam("toTimestamp") OffsetDateTime toTimestamp);
+            @QueryParam("toTimestamp") OffsetDateTime toTimestamp,
+            @QueryParam("mapId") String mapId,
+            @QueryParam("mapName") String mapName,
+            @QueryParam("mapKind") UnstableTopicMapKind mapKind);
 
     @Override
     default UnstableTopicWithStatus unstableTopicsGet(APIUnstableTopicsGetRequest apiRequest) {
-        return unstableTopicsGet(apiRequest.topicStableId(), apiRequest.fromTimestamp(), apiRequest.toTimestamp());
+        return unstableTopicsGet(apiRequest.topicStableId(), apiRequest.fromTimestamp(), apiRequest.toTimestamp(),
+                apiRequest.mapId(), apiRequest.mapName(), apiRequest.mapKind());
     }
 
     /**
@@ -56,17 +61,17 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     }
 
     /**
-     * Get a Topics rule by ID.
+     * Get a topic map by ID.
      */
     @GET
-    @Path("/api/public/unstable/topic-rules/{ruleId}")
+    @Path("/api/public/unstable/topic-maps/{mapId}")
     @Produces(MediaType.APPLICATION_JSON)
-    UnstableTopicRule unstableTopicsGetRule(
-            @PathParam("ruleId") String ruleId);
+    UnstableTopicMap unstableTopicsGetMap(
+            @PathParam("mapId") String mapId);
 
     @Override
-    default UnstableTopicRule unstableTopicsGetRule(APIUnstableTopicsGetRuleRequest apiRequest) {
-        return unstableTopicsGetRule(apiRequest.ruleId());
+    default UnstableTopicMap unstableTopicsGetMap(APIUnstableTopicsGetMapRequest apiRequest) {
+        return unstableTopicsGetMap(apiRequest.mapId());
     }
 
     /**
@@ -78,6 +83,11 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     UnstableTopicList unstableTopicsList(
             @QueryParam("fromTimestamp") OffsetDateTime fromTimestamp,
             @QueryParam("toTimestamp") OffsetDateTime toTimestamp,
+            @QueryParam("mapId") String mapId,
+            @QueryParam("mapName") String mapName,
+            @QueryParam("mapKind") UnstableTopicMapKind mapKind,
+            @QueryParam("facetId") String facetId,
+            @QueryParam("facetName") String facetName,
             @QueryParam("filter") String filter,
             @QueryParam("orderBy") UnstableTopicsOrderBy orderBy,
             @QueryParam("page") Integer page,
@@ -85,7 +95,8 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
 
     @Override
     default UnstableTopicList unstableTopicsList(APIUnstableTopicsListRequest apiRequest) {
-        return unstableTopicsList(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.filter(),
+        return unstableTopicsList(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.mapId(),
+                apiRequest.mapName(), apiRequest.mapKind(), apiRequest.facetId(), apiRequest.facetName(), apiRequest.filter(),
                 apiRequest.orderBy(), apiRequest.page(), apiRequest.limit());
     }
 
@@ -98,6 +109,15 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     UnstableTopicAssignmentList unstableTopicsListAssignments(
             @QueryParam("fromTimestamp") OffsetDateTime fromTimestamp,
             @QueryParam("toTimestamp") OffsetDateTime toTimestamp,
+            @QueryParam("mapId") String mapId,
+            @QueryParam("mapName") String mapName,
+            @QueryParam("mapKind") UnstableTopicMapKind mapKind,
+            @QueryParam("facetId") String facetId,
+            @QueryParam("facetName") String facetName,
+            @QueryParam("topicStableId") String topicStableId,
+            @QueryParam("topicName") String topicName,
+            @QueryParam("traceId") String traceId,
+            @QueryParam("status") String status,
             @QueryParam("filter") String filter,
             @QueryParam("orderBy") UnstableTopicResultsOrderBy orderBy,
             @QueryParam("limit") Integer limit,
@@ -105,8 +125,10 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
 
     @Override
     default UnstableTopicAssignmentList unstableTopicsListAssignments(APIUnstableTopicsListAssignmentsRequest apiRequest) {
-        return unstableTopicsListAssignments(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.filter(),
-                apiRequest.orderBy(), apiRequest.limit(), apiRequest.cursor());
+        return unstableTopicsListAssignments(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.mapId(),
+                apiRequest.mapName(), apiRequest.mapKind(), apiRequest.facetId(), apiRequest.facetName(),
+                apiRequest.topicStableId(), apiRequest.topicName(), apiRequest.traceId(), apiRequest.status(),
+                apiRequest.filter(), apiRequest.orderBy(), apiRequest.limit(), apiRequest.cursor());
     }
 
     /**
@@ -116,29 +138,37 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     @Path("/api/public/unstable/topic-facets")
     @Produces(MediaType.APPLICATION_JSON)
     UnstableTopicFacetList unstableTopicsListFacets(
+            @QueryParam("name") String name,
+            @QueryParam("active") Boolean active,
             @QueryParam("filter") String filter,
             @QueryParam("page") Integer page,
             @QueryParam("limit") Integer limit);
 
     @Override
     default UnstableTopicFacetList unstableTopicsListFacets(APIUnstableTopicsListFacetsRequest apiRequest) {
-        return unstableTopicsListFacets(apiRequest.filter(), apiRequest.page(), apiRequest.limit());
+        return unstableTopicsListFacets(apiRequest.name(), apiRequest.active(), apiRequest.filter(), apiRequest.page(),
+                apiRequest.limit());
     }
 
     /**
-     * List Topics rules in the project.
+     * List topic maps in the project.
      */
     @GET
-    @Path("/api/public/unstable/topic-rules")
+    @Path("/api/public/unstable/topic-maps")
     @Produces(MediaType.APPLICATION_JSON)
-    UnstableTopicRuleList unstableTopicsListRules(
+    UnstableTopicMapList unstableTopicsListMaps(
+            @QueryParam("kind") UnstableTopicMapKind kind,
+            @QueryParam("name") String name,
+            @QueryParam("enabled") Boolean enabled,
+            @QueryParam("status") String status,
             @QueryParam("filter") String filter,
             @QueryParam("page") Integer page,
             @QueryParam("limit") Integer limit);
 
     @Override
-    default UnstableTopicRuleList unstableTopicsListRules(APIUnstableTopicsListRulesRequest apiRequest) {
-        return unstableTopicsListRules(apiRequest.filter(), apiRequest.page(), apiRequest.limit());
+    default UnstableTopicMapList unstableTopicsListMaps(APIUnstableTopicsListMapsRequest apiRequest) {
+        return unstableTopicsListMaps(apiRequest.kind(), apiRequest.name(), apiRequest.enabled(), apiRequest.status(),
+                apiRequest.filter(), apiRequest.page(), apiRequest.limit());
     }
 
     /**
@@ -150,6 +180,16 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
     UnstableTopicSummaryList unstableTopicsListSummaries(
             @QueryParam("fromTimestamp") OffsetDateTime fromTimestamp,
             @QueryParam("toTimestamp") OffsetDateTime toTimestamp,
+            @QueryParam("mapId") String mapId,
+            @QueryParam("mapName") String mapName,
+            @QueryParam("mapKind") UnstableTopicMapKind mapKind,
+            @QueryParam("facetId") String facetId,
+            @QueryParam("facetName") String facetName,
+            @QueryParam("topicStableId") String topicStableId,
+            @QueryParam("topicName") String topicName,
+            @QueryParam("traceId") String traceId,
+            @QueryParam("state") String state,
+            @QueryParam("assignmentStatus") String assignmentStatus,
             @QueryParam("filter") String filter,
             @QueryParam("truncateSummaries") Boolean truncateSummaries,
             @QueryParam("orderBy") UnstableTopicResultsOrderBy orderBy,
@@ -158,7 +198,10 @@ public interface QuarkusUnstableTopicsApi extends io.quarkiverse.aitelemetry.lan
 
     @Override
     default UnstableTopicSummaryList unstableTopicsListSummaries(APIUnstableTopicsListSummariesRequest apiRequest) {
-        return unstableTopicsListSummaries(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.filter(),
-                apiRequest.truncateSummaries(), apiRequest.orderBy(), apiRequest.limit(), apiRequest.cursor());
+        return unstableTopicsListSummaries(apiRequest.fromTimestamp(), apiRequest.toTimestamp(), apiRequest.mapId(),
+                apiRequest.mapName(), apiRequest.mapKind(), apiRequest.facetId(), apiRequest.facetName(),
+                apiRequest.topicStableId(), apiRequest.topicName(), apiRequest.traceId(), apiRequest.state(),
+                apiRequest.assignmentStatus(), apiRequest.filter(), apiRequest.truncateSummaries(), apiRequest.orderBy(),
+                apiRequest.limit(), apiRequest.cursor());
     }
 }

@@ -175,7 +175,7 @@ The `LangfuseApi` bean provides access to the full [Langfuse public API](https:/
 | `unstableBillableUnits()` | Query billable units by project and time bucket (unstable, requires an organization-scoped API key and the `admin-api` entitlement) |
 | `unstableDashboardWidgets()` | Create, get, list, update, and delete dashboard widgets (unstable) |
 | `unstableDashboards()` | Create, list, update, and delete dashboards with placements (unstable) |
-| `unstableTopics()` | Read topics, facets, rules, assignments, and summaries (unstable) |
+| `unstableTopics()` | Read topics, facets, maps, assignments, and summaries (unstable) |
 | `skills()` | Manage skills, their versions, labels and file contents |
 | `trace()` | Trace delete endpoints (reads are unavailable in v4 events_only mode; use `observations()`) |
 

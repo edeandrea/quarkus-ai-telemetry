@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.aitelemetry.langfuse.api.LangfuseApi;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsGetFacetRequest;
+import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsGetMapRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsGetRequest;
-import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsGetRuleRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListAssignmentsRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListFacetsRequest;
+import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListMapsRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListRequest;
-import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListRulesRequest;
 import io.quarkiverse.aitelemetry.langfuse.api.unstableTopics.UnstableTopicsApi.APIUnstableTopicsListSummariesRequest;
 import io.quarkiverse.aitelemetry.langfuse.client.LangfuseNotFoundException;
 import io.quarkus.test.junit.QuarkusTest;
@@ -58,13 +58,13 @@ class UnstableTopicsApiAsyncTest {
     }
 
     @Test
-    void listRules() {
-        var request = APIUnstableTopicsListRulesRequest.newBuilder()
+    void listMaps() {
+        var request = APIUnstableTopicsListMapsRequest.newBuilder()
                 .page(1)
                 .limit(2)
                 .build();
 
-        assertThat(client.asyncUnstableTopics().unstableTopicsListRules(request))
+        assertThat(client.asyncUnstableTopics().unstableTopicsListMaps(request))
                 .succeedsWithin(Duration.ofSeconds(5))
                 .satisfies(response -> {
                     assertThat(response.getData()).hasSizeLessThanOrEqualTo(2);
@@ -125,12 +125,12 @@ class UnstableTopicsApiAsyncTest {
     }
 
     @Test
-    void getUnknownRule() {
-        var request = APIUnstableTopicsGetRuleRequest.newBuilder()
-                .ruleId("missing-rule")
+    void getUnknownMap() {
+        var request = APIUnstableTopicsGetMapRequest.newBuilder()
+                .mapId("live_missing-map")
                 .build();
 
-        assertThat(client.asyncUnstableTopics().unstableTopicsGetRule(request))
+        assertThat(client.asyncUnstableTopics().unstableTopicsGetMap(request))
                 .failsWithin(Duration.ofSeconds(5))
                 .withThrowableOfType(ExecutionException.class)
                 .withCauseInstanceOf(LangfuseNotFoundException.class);

@@ -150,7 +150,7 @@ The `LangfuseApi` bean provides access to the full https://langfuse.com/docs[Lan
 | Create, list, update, and delete dashboards with placements (unstable)
 
 | `unstableTopics()`
-| Read topics, facets, rules, assignments, and summaries (unstable)
+| Read topics, facets, maps, assignments, and summaries (unstable)
 
 | `skills()`
 | Manage skills, their versions, labels and file contents
