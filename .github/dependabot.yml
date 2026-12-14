@@ -2,12 +2,26 @@ version: 2
 updates:
   - package-ecosystem: maven
     directory: /
+    exclude-paths:
+      - "migration/**"
     schedule:
       interval: weekly
     ignore:
-      # don't update Quarkus automatically: the baseline is chosen deliberately so the extension stays usable with
-      # tooling on that Quarkus line. Bump quarkus.version by hand when moving the baseline.
+      # Allow Quarkus 4.0.x patches. Raise both limits when moving the baseline manually.
       - dependency-name: io.quarkus:*
+        versions: ["[4.1.0,)"]
+    cooldown:
+      default-days: 3
+
+  - package-ecosystem: maven
+    directory: /migration
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: io.quarkus:*
+        versions: ["[4.1.0,)"]
+      # Keep the compiler aligned with the version used by rewrite-kotlin.
+      - dependency-name: org.jetbrains.kotlin:kotlin-compiler-embeddable
       # Newer releases require the authenticated Code Genome Project repository.
       # Upgrade manually when compatible artifacts are available on Maven Central.
       - dependency-name: org.openrewrite.recipe:rewrite-recipe-bom
