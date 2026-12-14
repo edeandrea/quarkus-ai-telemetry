@@ -8,6 +8,9 @@ updates:
       # don't update Quarkus automatically: the baseline is chosen deliberately so the extension stays usable with
       # tooling on that Quarkus line. Bump quarkus.version by hand when moving the baseline.
       - dependency-name: io.quarkus:*
+      # Newer releases require the authenticated Code Genome Project repository.
+      # Upgrade manually when compatible artifacts are available on Maven Central.
+      - dependency-name: org.openrewrite.recipe:rewrite-recipe-bom
     cooldown:
       default-days: 3
 
