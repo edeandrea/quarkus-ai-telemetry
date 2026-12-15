@@ -7,6 +7,8 @@ import jakarta.inject.Singleton;
 
 import org.jboss.jandex.ClassType;
 
+import io.quarkiverse.aitelemetry.core.deployment.LangChain4jAvailableBuildItem;
+import io.quarkiverse.aitelemetry.core.deployment.OpenTelemetryAvailableBuildItem;
 import io.quarkiverse.aitelemetry.langfuse.api.AsyncLangfuseOperations;
 import io.quarkiverse.aitelemetry.langfuse.api.LangfuseOperations;
 import io.quarkiverse.aitelemetry.langfuse.api.spi.LangfuseApiBuilderFactory;
@@ -23,9 +25,7 @@ import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
-import io.quarkus.deployment.builditem.OpenTelemetrySdkBuildItem;
 import io.quarkus.deployment.builditem.RunTimeConfigBuilderBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
 
@@ -102,22 +102,23 @@ class LangfuseProcessor {
     @BuildStep
     void exportOtelToLangfuseOnly(
             LangfuseBuildTimeConfig buildTimeConfig,
-            Optional<OpenTelemetrySdkBuildItem> openTelemetrySdkBuildItem,
+            Optional<OpenTelemetryAvailableBuildItem> openTelemetry,
             BuildProducer<RunTimeConfigBuilderBuildItem> runTimeConfigBuilder) {
 
-        if (isOtelAvailableAndEnabled(buildTimeConfig, openTelemetrySdkBuildItem)
+        if (isLangfuseTracingEnabled(buildTimeConfig, openTelemetry)
                 && (buildTimeConfig.otel().exportTarget() == ExportTarget.LANGFUSE_ONLY)) {
             runTimeConfigBuilder.produce(new RunTimeConfigBuilderBuildItem(LangfuseOtelConfigBuilder.class));
         }
     }
 
     @BuildStep
-    void exportOtelToMultipleOtlpBackends(LangfuseBuildTimeConfig buildTimeConfig,
-            Optional<OpenTelemetrySdkBuildItem> openTelemetrySdkBuildItem,
+    void exportOtelToMultipleOtlpBackends(
+            LangfuseBuildTimeConfig buildTimeConfig,
+            Optional<OpenTelemetryAvailableBuildItem> openTelemetry,
             BuildProducer<SyntheticBeanBuildItem> beanProducer) {
 
-        if (isOtelAvailableAndEnabled(buildTimeConfig, openTelemetrySdkBuildItem) &&
-                (buildTimeConfig.otel().exportTarget() == ExportTarget.ALL)) {
+        if (isLangfuseTracingEnabled(buildTimeConfig, openTelemetry)
+                && (buildTimeConfig.otel().exportTarget() == ExportTarget.ALL)) {
 
             beanProducer.produce(
                     SyntheticBeanBuildItem
@@ -135,24 +136,21 @@ class LangfuseProcessor {
     }
 
     @BuildStep
-    void registerLangChain4jCapabilities(CombinedIndexBuildItem indexBuildItem,
-            LangfuseBuildTimeConfig buildConfig,
-            Optional<OpenTelemetrySdkBuildItem> openTelemetrySdkBuildItem,
-            BuildProducer<RunTimeConfigBuilderBuildItem> runTimeConfigBuilder) {
+    void registerLangChain4jTracingDefaults(
+            LangfuseBuildTimeConfig config,
+            Optional<OpenTelemetryAvailableBuildItem> openTelemetry,
+            Optional<LangChain4jAvailableBuildItem> langChain4j,
+            BuildProducer<RunTimeConfigBuilderBuildItem> configBuilders) {
 
-        if (isOtelAvailableAndEnabled(buildConfig, openTelemetrySdkBuildItem)
-                && isQuarkusLangchain4jAvailable(indexBuildItem)) {
-            runTimeConfigBuilder.produce(new RunTimeConfigBuilderBuildItem(LangfuseLangchain4jConfigBuilder.class));
+        if (isLangfuseTracingEnabled(config, openTelemetry) && langChain4j.isPresent()) {
+            configBuilders.produce(new RunTimeConfigBuilderBuildItem(LangfuseLangchain4jConfigBuilder.class));
         }
     }
 
-    private static boolean isQuarkusLangchain4jAvailable(CombinedIndexBuildItem indexBuildItem) {
-        return indexBuildItem.getIndex().getClassByName(DotNames.REGISTER_AI_SERVICE) != null;
-    }
-
-    private static boolean isOtelAvailableAndEnabled(LangfuseBuildTimeConfig buildTimeConfig,
-            Optional<OpenTelemetrySdkBuildItem> openTelemetrySdkBuildItem) {
-        return openTelemetrySdkBuildItem.map(OpenTelemetrySdkBuildItem::isTracingBuildTimeEnabled).orElse(false) &&
-                buildTimeConfig.otel().enabled();
+    private static boolean isLangfuseTracingEnabled(LangfuseBuildTimeConfig config,
+            Optional<OpenTelemetryAvailableBuildItem> openTelemetry) {
+        return config.otel().enabled()
+                && openTelemetry.filter(OpenTelemetryAvailableBuildItem::isTracingEnabled)
+                        .isPresent();
     }
 }

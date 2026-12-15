@@ -19,7 +19,6 @@ public final class DotNames {
             .createSimple("io.quarkus.opentelemetry.runtime.config.runtime.OTelRuntimeConfig");
     public static final DotName TLS_CONFIGURATION_REGISTRY = DotName.createSimple("io.quarkus.tls.TlsConfigurationRegistry");
     public static final DotName VERTX = DotName.createSimple("io.vertx.core.Vertx");
-    public static final DotName REGISTER_AI_SERVICE = DotName.createSimple("io.quarkiverse.langchain4j.RegisterAiService");
 
     private DotNames() {
     }
