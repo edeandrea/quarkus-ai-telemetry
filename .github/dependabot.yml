@@ -7,7 +7,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Allow Quarkus 4.0.x patches. Raise both limits when moving the baseline manually.
+      # Allow Quarkus 4.0.x patches. Raise this limit when moving the baseline manually.
       - dependency-name: io.quarkus:*
         versions: ["[4.1.0,)"]
     cooldown:
@@ -18,8 +18,8 @@ updates:
     schedule:
       interval: weekly
     ignore:
+      # The root Maven job updates the inherited Quarkus version.
       - dependency-name: io.quarkus:*
-        versions: ["[4.1.0,)"]
       # Stay on the Kotlin compiler line used by rewrite-kotlin.
       - dependency-name: org.jetbrains.kotlin:kotlin-compiler-embeddable
         versions: ["[2.4.0,)"]
