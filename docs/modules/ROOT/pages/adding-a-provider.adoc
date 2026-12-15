@@ -36,6 +36,63 @@ Add the published artifacts to `bom/pom.xml`. Modules that are only embedded in 
 
 The runtime module ships `META-INF/quarkus-extension.yaml` with the `guide` URL pointing at the provider's documentation module.
 
+== Use Core to Detect Optional Integrations
+
+Add a regular dependency on the matching core artifact in each provider POM.
+Use groupId `io.quarkiverse.aitelemetry` and version `${project.version}` for both.
+
+* `runtime/pom.xml` depends on `quarkus-ai-telemetry-core`. Its extension descriptor tells Quarkus to load core's deployment module at build time.
+* `deployment/pom.xml` depends on `quarkus-ai-telemetry-core-deployment` so the processor can consume the build items.
+
+Applications get core transitively when they install the provider. Core has no settings.
+Keep OpenTelemetry and Quarkus LangChain4j optional if your provider needs their APIs directly.
+
+=== Build Items
+
+Inject the items you need from `io.quarkiverse.aitelemetry.core.deployment` as `Optional<T>` parameters of a `@BuildStep` method.
+Quarkus can run the step even when either optional is empty, so check each prerequisite before registering provider behavior.
+
+`OpenTelemetryAvailableBuildItem`::
+Core produces this item when Quarkus supplies `OpenTelemetrySdkBuildItem`.
+The optional is empty if `quarkus-opentelemetry` is absent or `quarkus.otel.enabled=false`.
+With OpenTelemetry enabled, `quarkus.otel.traces.enabled=false` leaves the item present with `isTracingEnabled()` set to `false`.
+Quarkus reads `quarkus.otel.sdk.disabled` at runtime, after build steps have run, so it cannot change this flag.
+
+`LangChain4jAvailableBuildItem`::
+Core produces this marker when the combined Jandex index contains the `io.quarkiverse.langchain4j.RegisterAiService` annotation type.
+The application need not declare any AI services. The marker is independent of OpenTelemetry and has no tracing flag.
+
+=== Example from Langfuse
+
+Both Langfuse exporter steps use `isLangfuseTracingEnabled` to check the provider switch and the build-time tracing flag.
+Only the step that sets Quarkus LangChain4j capture defaults also needs the marker.
+
+[source,java]
+----
+@BuildStep
+void registerLangChain4jTracingDefaults(
+        LangfuseBuildTimeConfig config,
+        Optional<OpenTelemetryAvailableBuildItem> openTelemetry,
+        Optional<LangChain4jAvailableBuildItem> langChain4j,
+        BuildProducer<RunTimeConfigBuilderBuildItem> configBuilders) {
+
+    if (isLangfuseTracingEnabled(config, openTelemetry) && langChain4j.isPresent()) {
+        configBuilders.produce(new RunTimeConfigBuilderBuildItem(LangfuseLangchain4jConfigBuilder.class));
+    }
+}
+
+private static boolean isLangfuseTracingEnabled(LangfuseBuildTimeConfig config,
+        Optional<OpenTelemetryAvailableBuildItem> openTelemetry) {
+    return config.otel().enabled()
+            && openTelemetry.filter(OpenTelemetryAvailableBuildItem::isTracingEnabled)
+                    .isPresent();
+}
+----
+
+Without Quarkus LangChain4j, Langfuse can still export spans.
+With the marker present and tracing enabled for Langfuse, the provider supplies overridable defaults for capturing prompts, completions, tool arguments and tool results.
+See xref:langfuse/opentelemetry.adoc[Langfuse OpenTelemetry integration] for the settings.
+
 == Integration Tests
 
 Add `integration-tests/providers/<name>/` with a parent POM and one module per classpath combination that needs its own test, as the Langfuse provider does with `api`, `otel-no-lc4j` and `no-otel-no-lc4j`.

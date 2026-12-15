@@ -11,7 +11,7 @@ import io.quarkus.test.QuarkusExtensionTest;
  * the OTel OTLP exporter is not auto-configured to point at Langfuse, even though
  * the {@code quarkus-opentelemetry} extension is present and Langfuse properties are set.
  */
-abstract class OtelTracingDisabledTests extends BaseOtelDisabledTests {
+class OtelTracingDisabledTests extends BaseOtelDisabledTests {
     @RegisterExtension
     static final QuarkusExtensionTest extensionTest = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))

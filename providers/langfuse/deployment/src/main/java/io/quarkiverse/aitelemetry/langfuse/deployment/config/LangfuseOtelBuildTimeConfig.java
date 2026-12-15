@@ -10,9 +10,10 @@ import io.smallrye.config.WithDefault;
 @ConfigGroup
 public interface LangfuseOtelBuildTimeConfig {
     /**
-     * Whether to automatically configure the OpenTelemetry OTLP exporter
-     * to send traces to Langfuse when the {@code quarkus-opentelemetry}
-     * extension is present.
+     * Whether to configure trace export to Langfuse when {@code quarkus-opentelemetry}
+     * is installed and tracing is enabled at build time. If Quarkus LangChain4j is also
+     * available, enabling this integration supplies defaults for capturing prompts,
+     * completions, tool arguments and tool results.
      * <p>
      * Defaults to the value of {@code quarkus.otel.enabled}, falling back to {@code true}
      * if that property is not set.

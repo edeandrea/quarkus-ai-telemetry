@@ -2,7 +2,9 @@
 
 include::../includes/attributes.adoc[]
 
-When the `quarkus-opentelemetry` extension is present in your project, the Langfuse extension automatically exports OpenTelemetry span data to Langfuse. No additional configuration is needed -- the extension uses your existing `quarkus.ai-telemetry.langfuse.public-key` and `quarkus.ai-telemetry.langfuse.secret-key` for authentication.
+Langfuse configures trace export when your application includes `quarkus-opentelemetry` and both OpenTelemetry tracing and the Langfuse integration are enabled at build time.
+The integration uses your existing `quarkus.ai-telemetry.langfuse.public-key` and `quarkus.ai-telemetry.langfuse.secret-key` for authentication.
+Quarkus LangChain4j is optional.
 
 == Trace Sampling
 
@@ -91,16 +93,15 @@ quarkus.ai-telemetry.langfuse.otel.span-filter=ALL
 
 == Quarkus LangChain4j Integration
 
-When both `quarkus-opentelemetry` and `quarkus-langchain4j` are on the classpath, the extension automatically enables https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html#_configure_langchain4j_prompt_tracing[LangChain4j prompt tracing] by setting the following properties to `true`:
+When Langfuse configures trace export and Quarkus LangChain4j is available, Langfuse sets the following https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html#_configure_langchain4j_prompt_tracing[LangChain4j prompt tracing] properties to `true` by default for either export target.
 
 * `quarkus.langchain4j.tracing.include-prompt`
 * `quarkus.langchain4j.tracing.include-completion`
 * `quarkus.langchain4j.tracing.include-tool-arguments`
 * `quarkus.langchain4j.tracing.include-tool-result`
 
-This means prompt content, LLM responses, tool arguments, and tool results are all included in the OpenTelemetry spans emitted by LangChain4j -- and therefore visible in Langfuse traces -- without any manual configuration.
-
-These defaults are set at a low priority, so you can override any of them in `application.properties` or via environment variables if needed.
+These defaults include prompts, completions, tool arguments and tool results in LangChain4j spans.
+Override any of them in `application.properties` or via environment variables.
 
 === Example
 
@@ -131,17 +132,22 @@ image::langfuse/trace-2.png[Trace Details,1232,1080]
 
 == Zero-Config with DevServices
 
-When xref:langfuse/development.adoc#devservices[DevServices] is running, the OpenTelemetry integration works out of the box with no configuration at all. The Langfuse base URL, public key, and secret key are all provided automatically by DevServices, and the span processor uses those values to connect to the local Langfuse instance.
+xref:langfuse/development.adoc#devservices[DevServices] supplies the Langfuse base URL, public key and secret key automatically for both export targets.
 
 == Disabling the Integration
 
-To disable the automatic OpenTelemetry integration (for example, if you want to manage your own OTel exporters or send spans to a different backend):
+To disable only Langfuse trace export and its LangChain4j capture defaults, set the following build-time property.
 
 [source,properties]
 ----
 quarkus.ai-telemetry.langfuse.otel.enabled=false
 ----
 
-TIP: When `quarkus-opentelemetry` is not on the classpath, the integration is automatically skipped regardless of this setting.
+Langfuse also skips both registrations if `quarkus-opentelemetry` is absent, `quarkus.otel.enabled=false` or `quarkus.otel.traces.enabled=false`, even if you explicitly enable the Langfuse integration.
+The Langfuse client and operations beans remain available.
+
+Quarkus reads `quarkus.otel.sdk.disabled=true` at runtime, after these build-time decisions.
+It stops the SDK from exporting spans and leaves the capture defaults in place if registered.
+With the default `ALL` target, the registered Langfuse span processor becomes a no-op.
 
 For the full list of OpenTelemetry configuration properties, see the xref:langfuse/all-config.adoc[Configuration Reference].

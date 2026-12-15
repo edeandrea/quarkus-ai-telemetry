@@ -6,7 +6,7 @@ Part of the [Langfuse integration tests](../README.md).
 
 ## Why it exists
 
-The OpenTelemetry integration activates only when `quarkus-opentelemetry` is present, and the LangChain4j integration only when `quarkus-langchain4j` is present. This module verifies the first without the second.
+With OpenTelemetry tracing and the Langfuse integration enabled, Langfuse can export spans without Quarkus LangChain4j. This module verifies that export works and Langfuse skips the LangChain4j capture defaults.
 
 ## What it contains
 
@@ -22,4 +22,4 @@ The OpenTelemetry integration activates only when `quarkus-opentelemetry` is pre
 ./mvnw -pl integration-tests/providers/langfuse/otel-no-lc4j -am verify -Pnative
 ```
 
-`LangfuseOtelExportIT` runs only with the `native` profile.
+The `native` profile runs `LangfuseOtelExportIT`. To run it against the packaged JVM application, add `-DskipITs=false` to the first command.

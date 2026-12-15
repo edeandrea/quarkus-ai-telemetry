@@ -21,7 +21,9 @@ Only `docs/modules/**` is published; this README is not part of the site.
 
 ## Why it exists
 
-Documentation has its own module because the configuration reference is generated from the extensions' config annotations, so the build must run after the runtime and deployment artifacts. Each provider owns a `pages/<provider>/` folder and a navigation fragment, so adding a provider only adds files.
+Maven builds the runtime and deployment modules of [core](../core/README.md) and each provider before generating the configuration reference from their annotations. The docs module depends directly on core so it can pick up future core settings independently of any provider.
+
+Each provider owns a `pages/<provider>/` folder and a navigation fragment. Core has no user-facing settings or navigation entry.
 
 ## How it builds
 

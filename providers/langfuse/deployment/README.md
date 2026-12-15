@@ -20,7 +20,11 @@ The classes of the [testcontainers](../testcontainers/README.md) module are unpa
 
 ## How it relates
 
-Published to Maven Central and managed by the [BOM](../../../bom/README.md). It depends on the runtime, client and testcontainers modules.
+Published to Maven Central and managed by the [BOM](../../../bom/README.md). It depends on the runtime, client and testcontainers modules and on [core deployment](../../../core/deployment/README.md) for optional build items.
+
+Both exporter steps require `quarkus.ai-telemetry.langfuse.otel.enabled=true` and a present `OpenTelemetryAvailableBuildItem` with tracing enabled. The export target selects the OTLP configuration builder (`LANGFUSE_ONLY`) or the dedicated span processor (`ALL`).
+
+Only the step that registers [LangChain4j capture defaults](../../../docs/modules/ROOT/pages/langfuse/opentelemetry.adoc) also requires `LangChain4jAvailableBuildItem`. Neither item is required for the client or operations beans.
 
 ## Build
 

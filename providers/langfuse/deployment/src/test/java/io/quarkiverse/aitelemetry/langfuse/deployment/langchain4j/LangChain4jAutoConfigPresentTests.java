@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.eclipse.microprofile.config.ConfigProvider;
+import org.eclipse.microprofile.config.spi.ConfigSource;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,10 @@ public class LangChain4jAutoConfigPresentTests {
     @Test
     void langchain4jConfigAutoSet() {
         var config = ConfigProvider.getConfig();
+
+        assertThat(config.getConfigSources())
+                .extracting(ConfigSource::getName)
+                .anyMatch(name -> name.contains(LangfuseLangchain4jConfigSourceFactory.CONFIG_SOURCE_NAME));
 
         assertThat(config.getOptionalValue(LangfuseLangchain4jConfigSourceFactory.LC4J_TRACING_INCLUDE_PROMPT, Boolean.class))
                 .as("LC4j tracing include prompt should be set to true")

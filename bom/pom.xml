@@ -57,6 +57,16 @@
 		<dependencies>
 			<dependency>
 				<groupId>io.quarkiverse.aitelemetry</groupId>
+				<artifactId>quarkus-ai-telemetry-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.quarkiverse.aitelemetry</groupId>
+				<artifactId>quarkus-ai-telemetry-core-deployment</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.quarkiverse.aitelemetry</groupId>
 				<artifactId>quarkus-ai-telemetry-langfuse</artifactId>
 				<version>${project.version}</version>
 			</dependency>

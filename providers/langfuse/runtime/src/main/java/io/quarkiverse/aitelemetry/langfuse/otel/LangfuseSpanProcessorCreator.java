@@ -10,9 +10,9 @@ import io.vertx.core.Vertx;
 /**
  * Creates the synthetic {@link LangfuseSpanProcessor} bean for {@code export-target=ALL}.
  * <p>
- * The bean is always registered when the Langfuse OTel integration is enabled at build time, but it
- * degrades to {@link LangfuseSpanProcessor#noop()} when the OpenTelemetry SDK is turned off at run
- * time through {@code quarkus.otel.sdk.disabled}.
+ * Langfuse registers the bean when both OpenTelemetry tracing and the Langfuse integration
+ * are enabled at build time. With {@code quarkus.otel.sdk.disabled=true} at runtime,
+ * the creator returns {@link LangfuseSpanProcessor#noop()}.
  * <p>
  * Public only so that the synthetic bean's generated creator bytecode can instantiate it; this is
  * not part of the extension's API.
