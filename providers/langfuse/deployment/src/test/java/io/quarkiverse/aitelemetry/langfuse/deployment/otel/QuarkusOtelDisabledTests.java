@@ -17,6 +17,7 @@ class QuarkusOtelDisabledTests extends BaseOtelDisabledTests {
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class))
             .overrideConfigKey("quarkus.ai-telemetry.langfuse.devservices.enabled", "false")
             .overrideConfigKey("quarkus.otel.enabled", "false")
+            .overrideConfigKey("quarkus.ai-telemetry.langfuse.otel.enabled", "true")
             .overrideRuntimeConfigKey("quarkus.ai-telemetry.langfuse.base-url", "http://localhost:3000")
             .overrideRuntimeConfigKey("quarkus.ai-telemetry.langfuse.public-key", "pk-lf-test")
             .overrideRuntimeConfigKey("quarkus.ai-telemetry.langfuse.secret-key", "sk-lf-test");
