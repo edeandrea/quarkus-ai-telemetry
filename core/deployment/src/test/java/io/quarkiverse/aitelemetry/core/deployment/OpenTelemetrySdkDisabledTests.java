@@ -8,10 +8,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkus.test.QuarkusExtensionTest;
 
-class OpenTelemetrySdkDisabledTests extends BaseOpenTelemetryTests {
+class OpenTelemetrySdkDisabledTests extends BaseAiTelemetryTests {
     @RegisterExtension
     static final QuarkusExtensionTest extensionTest = withOpenTelemetry(state -> assertThat(state)
             .contains(true))
+            .addBuildChainCustomizer(chain -> registerLangChain4jConsumer(chain, marker -> assertThat(marker)
+                    .isPresent()))
             .overrideRuntimeConfigKey("quarkus.otel.sdk.disabled", "true");
 
     @Test

@@ -7,9 +7,16 @@ import io.quarkus.builder.BuildChainBuilder;
 import io.quarkus.builder.ConsumeFlag;
 import io.quarkus.builder.ConsumeFlags;
 import io.quarkus.builder.item.SimpleBuildItem;
+import io.quarkus.maven.dependency.ArtifactKey;
 import io.quarkus.test.QuarkusExtensionTest;
 
-abstract class BaseOpenTelemetryTests {
+abstract class BaseAiTelemetryTests {
+    static final ArtifactKey OPEN_TELEMETRY = ArtifactKey.of("io.quarkus", "quarkus-opentelemetry");
+    static final ArtifactKey OPEN_TELEMETRY_DEPLOYMENT = ArtifactKey.of("io.quarkus", "quarkus-opentelemetry-deployment");
+    static final ArtifactKey LANGCHAIN4J = ArtifactKey.of("io.quarkiverse.langchain4j", "quarkus-langchain4j-core");
+    static final ArtifactKey LANGCHAIN4J_DEPLOYMENT = ArtifactKey.of("io.quarkiverse.langchain4j",
+            "quarkus-langchain4j-core-deployment");
+
     static QuarkusExtensionTest withOpenTelemetry(Consumer<Optional<Boolean>> assertion) {
         return withTracingConsumer(assertion)
                 .overrideConfigKey("quarkus.otel.exporter.otlp.enabled", "false");
@@ -28,15 +35,31 @@ abstract class BaseOpenTelemetryTests {
     private static void registerTracingConsumer(BuildChainBuilder chain, SimpleBuildItem output,
             Consumer<Optional<Boolean>> assertion) {
         chain.addBuildStep(context -> {
-            var tracingState = Optional.ofNullable(context.consume(OpenTelemetryBuildItem.class))
-                    .map(OpenTelemetryBuildItem::isTracingEnabled);
+            var tracingState = Optional.ofNullable(context.consume(OpenTelemetryAvailableBuildItem.class))
+                    .map(OpenTelemetryAvailableBuildItem::isTracingEnabled);
             assertion.accept(tracingState);
             context.produce(output);
         })
-                .consumes(OpenTelemetryBuildItem.class, ConsumeFlags.of(ConsumeFlag.OPTIONAL))
+                .consumes(OpenTelemetryAvailableBuildItem.class, ConsumeFlags.of(ConsumeFlag.OPTIONAL))
                 .produces(output.getClass())
                 .build()
                 .addFinal(output.getClass());
+    }
+
+    static void registerLangChain4jConsumer(BuildChainBuilder chain,
+            Consumer<Optional<LangChain4jAvailableBuildItem>> assertion) {
+        chain.addBuildStep(context -> {
+            var marker = Optional.ofNullable(context.consume(LangChain4jAvailableBuildItem.class));
+            assertion.accept(marker);
+            context.produce(new LangChain4jConsumerBuildItem());
+        })
+                .consumes(LangChain4jAvailableBuildItem.class, ConsumeFlags.of(ConsumeFlag.OPTIONAL))
+                .produces(LangChain4jConsumerBuildItem.class)
+                .build()
+                .addFinal(LangChain4jConsumerBuildItem.class);
+    }
+
+    private static final class LangChain4jConsumerBuildItem extends SimpleBuildItem {
     }
 
     private static final class FirstConsumerBuildItem extends SimpleBuildItem {

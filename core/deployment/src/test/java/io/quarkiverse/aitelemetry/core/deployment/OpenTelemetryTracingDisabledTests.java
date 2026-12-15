@@ -8,10 +8,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkus.test.QuarkusExtensionTest;
 
-class OpenTelemetryTracingDisabledTests extends BaseOpenTelemetryTests {
+class OpenTelemetryTracingDisabledTests extends BaseAiTelemetryTests {
     @RegisterExtension
     static final QuarkusExtensionTest extensionTest = withOpenTelemetry(state -> assertThat(state)
             .contains(false))
+            .addBuildChainCustomizer(chain -> registerLangChain4jConsumer(chain, marker -> assertThat(marker)
+                    .isPresent()))
             .overrideConfigKey("quarkus.otel.traces.enabled", "false");
 
     @Test

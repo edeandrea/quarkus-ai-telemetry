@@ -7,10 +7,10 @@ import io.quarkus.builder.item.SimpleBuildItem;
  * The item is absent when the OpenTelemetry extension is missing or globally disabled
  * with {@code quarkus.otel.enabled=false}.
  */
-public final class OpenTelemetryBuildItem extends SimpleBuildItem {
+public final class OpenTelemetryAvailableBuildItem extends SimpleBuildItem {
     private final boolean tracingEnabled;
 
-    OpenTelemetryBuildItem(boolean tracingEnabled) {
+    OpenTelemetryAvailableBuildItem(boolean tracingEnabled) {
         this.tracingEnabled = tracingEnabled;
     }
 

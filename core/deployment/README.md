@@ -12,8 +12,14 @@ that requires the integration.
 
 ## OpenTelemetry
 
-Core produces `OpenTelemetryBuildItem` when Quarkus supplies `OpenTelemetrySdkBuildItem`.
+Core produces `OpenTelemetryAvailableBuildItem` when Quarkus supplies `OpenTelemetrySdkBuildItem`.
 The optional is empty when the OpenTelemetry extension is absent or `quarkus.otel.enabled=false`.
 With OpenTelemetry enabled, `quarkus.otel.traces.enabled=false` leaves the item present and
 `isTracingEnabled()` returns `false`.
 Disabling the SDK at runtime with `quarkus.otel.sdk.disabled=true` leaves the build-time flag unchanged.
+
+## Quarkus LangChain4j
+
+Core produces `LangChain4jAvailableBuildItem` when the combined index contains the
+`io.quarkiverse.langchain4j.RegisterAiService` annotation type. The marker is present even if the
+application declares no AI services. Detection is independent of OpenTelemetry and its tracing settings.

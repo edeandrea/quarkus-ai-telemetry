@@ -7,21 +7,20 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import io.quarkus.maven.dependency.ArtifactKey;
+import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.test.QuarkusExtensionTest;
 
-class OpenTelemetryAbsentTests extends BaseOpenTelemetryTests {
+class OpenTelemetryAbsentTests extends BaseAiTelemetryTests {
     @RegisterExtension
     static final QuarkusExtensionTest extensionTest = withTracingConsumer(state -> assertThat(state)
             .isEmpty())
-            .setExcludedDependencies(Set.of(
-                    ArtifactKey.of("io.quarkus", "quarkus-opentelemetry"),
-                    ArtifactKey.of("io.quarkus", "quarkus-opentelemetry-deployment")));
+            .addBuildChainCustomizer(chain -> registerLangChain4jConsumer(chain, marker -> assertThat(marker)
+                    .isPresent()))
+            .setExcludedDependencies(Set.of(OPEN_TELEMETRY, OPEN_TELEMETRY_DEPLOYMENT));
 
     @Test
-    void standaloneApiDoesNotProduceBuildItem() {
-        assertThat(getClass()
-                .getResource("/io/opentelemetry/api/OpenTelemetry.class"))
-                .isNotNull();
+    void detectsLangChain4jWithOnlyTheStandaloneOpenTelemetryApi() {
+        assertThat(QuarkusClassLoader.isClassPresentAtRuntime("io.opentelemetry.api.OpenTelemetry"))
+                .isTrue();
     }
 }
