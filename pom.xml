@@ -15,6 +15,7 @@
 
 	<modules>
 		<module>bom</module>
+		<module>core</module>
 		<module>providers</module>
 		<!-- Old quarkus-langfuse coordinates for `quarkus update` (#209); depends on providers, kept in the reactor for every release until retired -->
 		<module>langfuse-legacy-bridge</module>
