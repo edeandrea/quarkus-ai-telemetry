@@ -7,8 +7,8 @@ import io.smallrye.config.SmallRyeConfigBuilder;
  * Quarkus {@link ConfigBuilder} that registers a {@link LangfuseOtelConfigSourceFactory} to
  * derive OpenTelemetry OTLP exporter configuration from existing Langfuse connection properties.
  * <p>
- * This builder is conditionally activated at build time only when the {@code quarkus-opentelemetry}
- * extension is present and {@code quarkus.ai-telemetry.langfuse.otel.enabled} is {@code true}.
+ * Langfuse registers this builder for {@code export-target=LANGFUSE_ONLY} when both OpenTelemetry
+ * tracing and the Langfuse integration are enabled at build time.
  *
  * @see LangfuseOtelConfigSourceFactory
  */

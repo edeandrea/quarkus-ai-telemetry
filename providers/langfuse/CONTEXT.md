@@ -8,8 +8,8 @@ Langfuse-specific context for the `providers/langfuse` provider of Quarkus AI Te
 
 - A fully generated REST client against the Langfuse OpenAPI spec
 - A higher-level operations API ([`LangfuseOperations`](runtime/src/main/java/io/quarkiverse/aitelemetry/langfuse/api/LangfuseOperations.java) / [`AsyncLangfuseOperations`](runtime/src/main/java/io/quarkiverse/aitelemetry/langfuse/api/AsyncLangfuseOperations.java)) built on Jakarta REST Client and Mutiny
-- OpenTelemetry span export to Langfuse (when `quarkus-opentelemetry` is on the classpath)
-- LangChain4j AI trace integration (when `quarkus-langchain4j` is on the classpath)
+- Span export to Langfuse when OpenTelemetry tracing and the Langfuse integration are enabled
+- Capture defaults for Quarkus LangChain4j spans when Langfuse tracing is enabled and Quarkus LangChain4j is available
 - Dev Services support (automatic Langfuse container provisioning)
 
 ## Module Layout
@@ -22,7 +22,9 @@ providers/langfuse/                  # quarkus-ai-telemetry-langfuse-parent
 └── deployment                       # quarkus-ai-telemetry-langfuse-deployment: Quarkus build-time processor
 ```
 
-The integration tests are in [`integration-tests/providers/langfuse`](../../integration-tests/providers/langfuse/README.md) (`api`, `otel-no-lc4j`, `no-otel-no-lc4j`) and the documentation is the `langfuse` module under [`docs/modules/langfuse`](../../docs/modules/langfuse/pages/index.adoc).
+The runtime and deployment modules depend on their [core](../../core/README.md) counterparts. Applications get core transitively through Langfuse and need no new configuration.
+
+The [integration tests](../../integration-tests/providers/langfuse/README.md) cover three applications (`api`, `otel-no-lc4j`, `no-otel-no-lc4j`). The [Langfuse documentation](../../docs/modules/ROOT/pages/langfuse/index.adoc) lives in the Antora ROOT module.
 
 ### `providers/langfuse/client` — API + models
 
@@ -77,8 +79,8 @@ The Quarkus build-time processor ([`providers/langfuse/deployment/src/main/java/
 - Registers synthetic CDI beans for the client and API, each backed by a runtime-module `BeanCreator` and reserved with
   priority `0` so an application-supplied bean of the same type wins
 - Registers the [`LangfuseApiBuilderFactory`](client/src/main/java/io/quarkiverse/aitelemetry/langfuse/api/spi/LangfuseApiBuilderFactory.java) ServiceLoader provider for native image
-- Registers LangChain4j capabilities when `quarkus-langchain4j` is available
-- Handles OTel span export configuration (LANGFUSE_ONLY vs. ALL backends)
+- Registers the `LANGFUSE_ONLY` OTLP configuration builder or the `ALL` span processor when `quarkus.ai-telemetry.langfuse.otel.enabled` is true and core supplies an `OpenTelemetryAvailableBuildItem` with `isTracingEnabled()` true
+- Under the same conditions, registers low-priority defaults for capturing prompts, completions, tool arguments and tool results if core also supplies `LangChain4jAvailableBuildItem`. Application settings override these defaults
 
 Quarkus indexes the generated client classes and Jackson mixin as part of the extension runtime JAR.
 
@@ -114,7 +116,7 @@ Note that `quarkus.native.additional-build-args` is a single comma-separated val
 
 - **API/client decoupling via ServiceLoader** — follows the pattern established in `langfuse-java` PR #36 and the docling-java project: models and API interfaces in the client module, HTTP transport in the runtime module.
 - **Jakarta RS at the transport boundary** — Quarkus supplies `quarkus-rest-client-jackson` (Jakarta REST Client) as the default HTTP implementation; the API layer has no HTTP dependency.
-- **Optional OTel and LangChain4j** — neither is required; they activate only when on the classpath. The deployment module detects availability and configures accordingly.
+- **Optional OpenTelemetry and Quarkus LangChain4j** — [Core](../../core/deployment/README.md) detects each independently. The client and operations beans work without either extension. Langfuse can export spans without LangChain4j.
 - **Generated models, hand-coded operations** — the REST client is auto-generated from OpenAPI, but the higher-level API (`LangfuseOperations`) and the Quarkus integration (Dev Services, OTel exporter, config) are hand-written.
 - The client templates generate Jackson 3 builder bindings and serializers and deserializers for `oneOf` and `anyOf` models. For dashboard widget reads, the generator uses Langfuse’s `invalid` flag to select the response type and reads `definition.kind` to distinguish markdown from multi-query widgets. Classic widgets can have a null `definition`. The Quarkus runtime registers `ChatMessageWithPlaceholdersMixin` to distinguish chat messages from placeholders.
 - **OTel Exporter TLS and Proxy via `TlsConfigUtils`** — rather than duplicating OTel exporter internals, `LangfuseSpanProcessor` passes a `Consumer<HttpClientOptions>` customizer straight to the `quarkus-opentelemetry` Vert.x sender. TLS configuration delegates to the shared Quarkus helper `TlsConfigUtils.configure(HttpClientOptions, TlsConfiguration)`, honouring the Quarkus TLS registry (`quarkus.ai-telemetry.langfuse.otel.tls-configuration-name` or default). Failed batch exports are wrapped with `FailureLoggingSpanExporter` to log at WARN with the cause instead of silent FINE.

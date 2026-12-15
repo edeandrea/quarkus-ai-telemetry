@@ -14,7 +14,7 @@ The [Langfuse](https://langfuse.com) provider of [Quarkus AI Telemetry](../../RE
 - **DevServices** - Automatically starts a complete Langfuse stack (Langfuse server, PostgreSQL, ClickHouse, Redis, MinIO, and Worker) in dev and test mode using Testcontainers. No manual setup required.
 - **Dev UI** - Provides a Dev UI card with a direct link to the Langfuse dashboard running in your local DevServices instance.
 - **Native image support** - Compatible with GraalVM native image compilation.
-- **OpenTelemetry integration** - When `quarkus-opentelemetry` is on the classpath, automatically exports AI-related spans to Langfuse. Zero configuration needed with DevServices.
+- **OpenTelemetry integration** - With OpenTelemetry tracing and the Langfuse integration enabled, the extension configures trace export to Langfuse. DevServices supplies the connection settings automatically.
 
 ## Modules
 
@@ -53,7 +53,7 @@ The extension capability is now `io.quarkiverse.aitelemetry.langfuse`. The exten
 
 ## Installation
 
-Add the extension dependency to your project:
+Add the Langfuse extension to your project. It brings in [core](../../core/README.md) transitively, so existing applications need no dependency or configuration changes.
 
 ### Maven
 
@@ -81,7 +81,7 @@ quarkus.ai-telemetry.langfuse.public-key=pk-lf-...
 quarkus.ai-telemetry.langfuse.secret-key=sk-lf-...
 ```
 
-> **Note:** When DevServices is enabled (the default in dev/test mode), `base-url`, `username`, and `password` are automatically configured for you. You only need to set these properties when connecting to an external Langfuse instance or in production.
+> **Note:** When DevServices is enabled (the default in dev/test mode), `base-url`, `public-key`, and `secret-key` are automatically configured for you. You only need to set these properties when connecting to an external Langfuse instance or in production.
 
 ### Configuration Reference
 
@@ -96,7 +96,7 @@ quarkus.ai-telemetry.langfuse.secret-key=sk-lf-...
 | `quarkus.ai-telemetry.langfuse.log-requests` | `boolean` | `false` | Log outgoing requests |
 | `quarkus.ai-telemetry.langfuse.log-responses` | `boolean` | `false` | Log incoming responses |
 | `quarkus.ai-telemetry.langfuse.pretty-print` | `boolean` | `false` | Pretty-print JSON bodies in logs |
-| `quarkus.ai-telemetry.langfuse.otel.enabled` | `boolean` | `true` | Enable/disable OpenTelemetry integration (build time, defaults to `quarkus.otel.enabled`) |
+| `quarkus.ai-telemetry.langfuse.otel.enabled` | `boolean` | `${quarkus.otel.enabled:true}` | Enable Langfuse trace export and LangChain4j capture defaults when OpenTelemetry tracing is enabled at build time |
 | `quarkus.ai-telemetry.langfuse.otel.export-target` | `String` | `ALL` | Export target (build time): `ALL` (Langfuse + other OTLP backends) or `LANGFUSE_ONLY` |
 | `quarkus.ai-telemetry.langfuse.otel.trace-ingestion-url` | `String` | `<base-url>/api/public/otel/v1/traces` | Override the OTLP trace ingestion endpoint (applies when `export-target=ALL`) |
 | `quarkus.ai-telemetry.langfuse.otel.span-filter` | `String` | `AI_ONLY` | Span filter: `AI_ONLY` (AI spans + ancestors; a span is an AI span if it has `gen_ai.*` or `langfuse.observation.*` attributes) or `ALL` (applies when `export-target=ALL`) |
@@ -183,7 +183,7 @@ Langfuse 4.94.0 returns an `UnstableDashboardWidgetRead` for a widget GET and fo
 
 ## OpenTelemetry Integration
 
-When the `quarkus-opentelemetry` extension is on the classpath, the Langfuse extension automatically exports OpenTelemetry span data to Langfuse. No additional configuration is needed -- authentication is derived from your existing `quarkus.ai-telemetry.langfuse.username` and `quarkus.ai-telemetry.langfuse.password` settings.
+Langfuse configures trace export when your application includes `quarkus-opentelemetry` and both OpenTelemetry tracing and the Langfuse integration are enabled at build time. It uses your existing `quarkus.ai-telemetry.langfuse.public-key` and `quarkus.ai-telemetry.langfuse.secret-key` for authentication. Quarkus LangChain4j is optional.
 
 ### Trace Sampling
 
@@ -263,23 +263,25 @@ quarkus.ai-telemetry.langfuse.otel.span-filter=ALL
 
 ### Quarkus LangChain4j Integration
 
-When both `quarkus-opentelemetry` and `quarkus-langchain4j` are on the classpath, the extension automatically enables [LangChain4j prompt tracing](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html#_configure_langchain4j_prompt_tracing). Prompt content, LLM responses, tool arguments, and tool results are all included in the OpenTelemetry spans emitted by LangChain4j -- and therefore visible in Langfuse traces -- without any manual configuration.
+When Langfuse configures trace export and Quarkus LangChain4j is available, Langfuse enables [LangChain4j prompt tracing](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html#_configure_langchain4j_prompt_tracing) by default. For either export target, Langfuse supplies defaults that include prompts, completions, tool arguments and tool results in LangChain4j spans.
 
 These defaults are set at a low priority, so you can override any of them in `application.properties` or via environment variables.
 
 ### Zero-Config with DevServices
 
-When DevServices is running, the OTel integration works out of the box with no configuration at all. The Langfuse base URL, public key, and secret key are all provided automatically.
+DevServices supplies the Langfuse base URL, public key and secret key automatically for both export targets.
 
 ### Disabling the Integration
 
-To disable the OpenTelemetry integration entirely (for example, if you want to manage your own OTel exporters):
+To disable only Langfuse trace export and its LangChain4j capture defaults, set the following build-time property.
 
 ```properties
 quarkus.ai-telemetry.langfuse.otel.enabled=false
 ```
 
-When `quarkus-opentelemetry` is not on the classpath, the integration is automatically skipped.
+Langfuse also skips both registrations if `quarkus-opentelemetry` is absent, `quarkus.otel.enabled=false` or `quarkus.otel.traces.enabled=false`. The client and operations beans remain available.
+
+Setting `quarkus.otel.sdk.disabled=true` at runtime stops SDK export without changing build-time registrations. With the default `ALL` target, the Langfuse span processor becomes a no-op.
 
 ## DevServices
 

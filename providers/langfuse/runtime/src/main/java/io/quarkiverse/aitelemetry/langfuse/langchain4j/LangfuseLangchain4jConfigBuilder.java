@@ -4,18 +4,18 @@ import io.quarkus.runtime.configuration.ConfigBuilder;
 import io.smallrye.config.SmallRyeConfigBuilder;
 
 /**
- * Quarkus {@link ConfigBuilder} that registers a {@link LangfuseLangchain4jConfigSourceFactory} to
- * derive provide default configuration according to
- * https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html#_langfuse
+ * Supplies defaults for capturing prompts, completions, tool arguments and tool results
+ * in Quarkus LangChain4j spans.
  * <p>
- * This builder is conditionally activated at build time only when {@code quarkus-langchain4j}.
+ * Langfuse registers this builder for either export target when Quarkus LangChain4j is available
+ * and both OpenTelemetry tracing and the Langfuse integration are enabled at build time.
  *
  * @see LangfuseLangchain4jConfigSourceFactory
  */
 public class LangfuseLangchain4jConfigBuilder implements ConfigBuilder {
     /**
-     * Registers the {@link LangfuseLangchain4jConfigSourceFactory} so that OTel exporter
-     * properties are derived from Langfuse configuration at config resolution time.
+     * Registers the {@link LangfuseLangchain4jConfigSourceFactory} so application settings
+     * can override individual capture defaults.
      */
     @Override
     public SmallRyeConfigBuilder configBuilder(SmallRyeConfigBuilder builder) {
@@ -23,9 +23,8 @@ public class LangfuseLangchain4jConfigBuilder implements ConfigBuilder {
     }
 
     /**
-     * Returns a low priority so that the OpenTelemetry extension's own config builder
-     * runs first and establishes its defaults and fallbacks before this builder layers
-     * the Langfuse-derived values on top.
+     * Returns the priority of this builder. The config source's ordinal determines
+     * the precedence of the capture defaults.
      */
     @Override
     public int priority() {

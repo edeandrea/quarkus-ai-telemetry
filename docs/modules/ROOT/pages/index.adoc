@@ -28,13 +28,14 @@ Quarkus AI Telemetry hosts Quarkus extensions for AI observability, tracing and 
 
 == Shared Concepts
 
-The providers follow the same conventions, so what you learn with one carries over to the others.
+The shared core extension detects OpenTelemetry and Quarkus LangChain4j independently at build time.
+Each provider decides how to use these optional integrations.
 
 OpenTelemetry export::
-When `quarkus-opentelemetry` is on the classpath, a provider exports AI-related spans that follow the https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/[OpenTelemetry GenAI semantic conventions] (`gen_ai.*` attributes) to its platform. Spans that are not AI-related can be filtered out. See, for example, xref:langfuse/opentelemetry.adoc[the Langfuse OpenTelemetry integration].
+With OpenTelemetry tracing enabled, a provider can export AI spans that follow the https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/[OpenTelemetry GenAI semantic conventions] (`gen_ai.*` attributes). See xref:langfuse/opentelemetry.adoc[the Langfuse OpenTelemetry integration] for an example.
 
 Quarkus LangChain4j integration::
-When `quarkus-langchain4j` is also on the classpath, a provider enables the LangChain4j prompt tracing it needs, so chat model calls show up as AI spans.
+When Quarkus LangChain4j is available, a provider can supply defaults for what to capture in its spans.
 
 DevServices::
 In dev and test mode, a provider can start a local instance of its platform and configure the extension to use it, so no manual setup is required.
@@ -64,7 +65,8 @@ Import the `quarkus-ai-telemetry-bom` to manage the versions of every provider a
 </dependencyManagement>
 ----
 
-Provider-specific installation, configuration and usage are described in each provider's documentation, for example xref:langfuse/index.adoc#_installation[Langfuse].
+Your provider brings in core transitively. Existing applications need no dependency or configuration changes.
+See the provider's documentation for installation, configuration and usage, for example xref:langfuse/index.adoc#_installation[Langfuse].
 
 NOTE: Releases up to 0.10.0 were published as `io.quarkiverse.langfuse:quarkus-langfuse`. Run `quarkus update` to migrate automatically, or see xref:langfuse/migrating-from-quarkus-langfuse.adoc[Migrating from quarkus-langfuse] for details.
 

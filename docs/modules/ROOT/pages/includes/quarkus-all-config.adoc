@@ -955,7 +955,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Whether to automatically configure the OpenTelemetry OTLP exporter to send traces to Langfuse when the `quarkus-opentelemetry` extension is present.
+Whether to configure trace export to Langfuse when `quarkus-opentelemetry` is installed and tracing is enabled at build time. If Quarkus LangChain4j is also available, enabling this integration supplies defaults for capturing prompts, completions, tool arguments and tool results.
 
 Defaults to the value of `quarkus.otel.enabled`, falling back to `true` if that property is not set.
 

@@ -11,31 +11,17 @@ import io.smallrye.config.ConfigSourceFactory;
 import io.smallrye.config.PropertiesConfigSource;
 
 /**
- * A factory implementation for providing a {@link ConfigSource} that supplies default configuration
- * properties for Langfuse integration in LangChain4j.
- *
- * This factory derives configuration properties that enable tracing features for prompts, completions,
- * tool arguments, and tool results during LangChain4j operations. These properties are pre-configured
- * with default values and have a predefined priority ensuring they can be overridden by higher
- * priority sources such as environment variables or application properties.
- *
- * <p>
- * Key behavior:
- * <ul>
- * <li>Provides default configuration for LangChain4j tracing-related settings.</li>
- * <li>Sets a low ordinal (priority) for its {@link ConfigSource}, allowing overriding configurations
- * from user-defined sources.</li>
- * <li>Ensures that Langfuse-specific settings are made available after higher-priority sources have
- * been initialized.</li>
- * </ul>
+ * Supplies a low-priority {@link ConfigSource} that enables capture of prompts, completions,
+ * tool arguments and tool results in Quarkus LangChain4j spans. Applications can override
+ * each setting independently.
  *
  * @see LangfuseLangchain4jConfigBuilder
  */
 public class LangfuseLangchain4jConfigSourceFactory implements ConfigSourceFactory {
     /**
      * Config source ordinal. Set to 50, well below {@code application.properties} (250),
-     * environment variables (300), and system properties (400) so that any explicit OTel
-     * configuration by the user takes precedence over the auto-derived values.
+     * environment variables (300), and system properties (400) so that explicit LangChain4j
+     * settings take precedence over the capture defaults.
      */
     public static final int ORDINAL = 50;
 
@@ -89,9 +75,8 @@ public class LangfuseLangchain4jConfigSourceFactory implements ConfigSourceFacto
     }
 
     /**
-     * Returns a low priority so this factory runs after higher-priority config sources
-     * (such as DevServices and {@code application.properties}) have been established,
-     * ensuring the Langfuse properties are available for reading.
+     * Returns the factory's initialization priority. The defaults are independent of
+     * Langfuse connection properties.
      */
     @Override
     public OptionalInt getPriority() {

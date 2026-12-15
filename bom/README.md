@@ -10,7 +10,14 @@ The BOM is deliberately parentless. Importing it only manages this project's art
 
 ## What it contains
 
-Only published artifacts are listed: the runtime and deployment artifacts of each provider (today `quarkus-ai-telemetry-langfuse` and `quarkus-ai-telemetry-langfuse-deployment`). Modules that are embedded in the runtime or deployment JAR set `maven.deploy.skip` and stay out of the BOM.
+The BOM manages the published runtime and deployment artifacts of [core](../core/README.md) and each provider.
+
+| Extension | Runtime | Deployment |
+|-----------|---------|------------|
+| Core | `quarkus-ai-telemetry-core` | `quarkus-ai-telemetry-core-deployment` |
+| Langfuse | `quarkus-ai-telemetry-langfuse` | `quarkus-ai-telemetry-langfuse-deployment` |
+
+Applications add the provider runtime and receive core transitively. Modules embedded in a runtime or deployment JAR set `maven.deploy.skip` and stay out of the BOM.
 
 When you [add a provider](../docs/modules/ROOT/pages/adding-a-provider.adoc), add its published artifacts here.
 

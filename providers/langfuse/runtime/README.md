@@ -22,6 +22,9 @@ The compiled classes of the [client](../client/README.md) module are unpacked in
 
 Published to Maven Central and managed by the [BOM](../../../bom/README.md). The deployment module depends on it.
 
+This module brings in [core runtime](../../../core/runtime/README.md) transitively for applications. OpenTelemetry and Quarkus LangChain4j remain optional.
+When OpenTelemetry tracing and the Langfuse integration are enabled at build time and Quarkus LangChain4j is available, Langfuse supplies overridable defaults for capturing prompts, completions, tool arguments and tool results.
+
 ## Build
 
 ```shell

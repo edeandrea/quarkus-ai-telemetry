@@ -23,7 +23,7 @@ This extension integrates Langfuse into the Quarkus ecosystem with the following
 * **DevServices** - Automatically starts a complete Langfuse stack (Langfuse server, PostgreSQL, ClickHouse, Redis, MinIO, and Worker) in dev and test mode using Testcontainers. No manual setup required.
 * **Dev UI** - Provides a Dev UI card with a direct link to the Langfuse dashboard running in your local DevServices instance.
 * **Native image support** - Compatible with GraalVM native image compilation.
-* **OpenTelemetry integration** - When `quarkus-opentelemetry` is on the classpath, automatically exports AI-related spans to Langfuse via OTLP. Zero configuration needed with xref:langfuse/development.adoc#devservices[DevServices].
+* **OpenTelemetry integration** - With OpenTelemetry tracing and the Langfuse integration enabled, the extension configures OTLP trace export to Langfuse. xref:langfuse/development.adoc#devservices[DevServices] supplies the connection settings automatically.
 
 == Installation
 

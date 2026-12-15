@@ -6,7 +6,9 @@ Part of [Quarkus AI Telemetry](../README.md).
 
 ## Why it exists
 
-Every provider is a self-contained set of modules (runtime, deployment and any provider-specific helpers) with its own README, CONTEXT.md and documentation. This aggregator keeps them under one parent so a provider can be added without touching another provider's modules. See [Adding a Provider](../docs/modules/ROOT/pages/adding-a-provider.adoc).
+Every provider has runtime and deployment modules, any provider-specific helpers, and its own README, CONTEXT.md and documentation.
+Providers depend on [core](../core/README.md) for build-time detection of OpenTelemetry and Quarkus LangChain4j.
+Each provider controls its own exporters and capture defaults. See [Adding a Provider](../docs/modules/ROOT/pages/adding-a-provider.adoc) for the dependencies and build steps.
 
 ## Providers
 

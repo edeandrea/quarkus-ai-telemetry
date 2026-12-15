@@ -21,16 +21,26 @@ The project was renamed from `quarkus-langfuse` to `quarkus-ai-telemetry` in [#1
 ```
 quarkus-ai-telemetry-parent/
 ├── bom                              # quarkus-ai-telemetry-bom (parentless; manages the runtime and deployment artifacts)
+├── core/                            # quarkus-ai-telemetry-core-parent
+│   ├── runtime                      # quarkus-ai-telemetry-core (extension metadata)
+│   └── deployment                   # quarkus-ai-telemetry-core-deployment (shared detection)
 ├── providers/                       # quarkus-ai-telemetry-providers-parent
 │   └── <provider>/                  # quarkus-ai-telemetry-<provider>-parent (today: langfuse)
+├── langfuse-legacy-bridge/          # Legacy coordinates for quarkus update
 ├── migration                        # quarkus-ai-telemetry-migration (OpenRewrite recipe for users of quarkus-langfuse)
 ├── integration-tests/               # quarkus-ai-telemetry-integration-tests
 │   └── providers/                   # quarkus-ai-telemetry-integration-tests-providers
 │       └── <provider>/              # quarkus-ai-telemetry-integration-tests-<provider> (shared IT config)
-└── docs                             # Antora reference docs, one module per provider (docs profile only)
+└── docs                             # Antora reference docs, one folder per provider in ROOT (docs profile only)
 ```
 
-Every Maven module has a `README.md` that says what the module is and why it exists; each child README links to its parent. Provider-specific modules (for Langfuse: `client`, `testcontainers`, `runtime`, `deployment`) are described in the provider's own [CONTEXT.md](providers/langfuse/CONTEXT.md).
+The [core](core/README.md) and [provider](providers/README.md) module READMEs describe each module and link to its parent. See the [Langfuse context](providers/langfuse/CONTEXT.md) for the provider's client, Testcontainers, runtime and deployment modules.
+
+## Shared Detection
+
+Each provider depends on [core runtime](core/runtime/README.md) and its build processor depends on [core deployment](core/deployment/README.md). Applications get core transitively through their provider, with no new settings or dependencies to declare.
+
+Core reports OpenTelemetry availability and build-time tracing state separately from Quarkus LangChain4j availability. Providers consume optional build items and apply their own configuration. For example, Langfuse can export spans without LangChain4j and supplies capture defaults only when LangChain4j is available and Langfuse tracing is enabled.
 
 ## Baseline
 
@@ -43,7 +53,6 @@ There is a single baseline for the whole tree: `quarkus.version` in the parent P
 - **Packages and capability** — `io.quarkiverse.aitelemetry.<provider>`.
 - **BOM** — `quarkus-ai-telemetry-bom` manages only published artifacts; modules that are embedded in the runtime or deployment JAR set `maven.deploy.skip` and stay out of it.
 - **Integration tests** — `integration-tests/providers/<provider>/`, one module per classpath combination that needs its own test.
-- **Optional OTel and LangChain4j** — neither is required; they activate only when on the classpath.
 - **Documentation** — each provider owns its README, CONTEXT.md and a folder of Antora pages (`pages/<provider>/`) plus a nav fragment, so adding a provider only adds files. The site navigation is generated from the fragments.
 
 ## Adding a Provider

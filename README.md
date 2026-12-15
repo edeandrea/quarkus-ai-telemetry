@@ -18,8 +18,8 @@ Quarkus extensions for AI observability, tracing and evaluation. Each observabil
 
 ## Shared Concepts
 
-- **OpenTelemetry export** - When `quarkus-opentelemetry` is on the classpath, a provider exports AI-related spans that follow the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) to its platform.
-- **Quarkus LangChain4j integration** - When `quarkus-langchain4j` is also on the classpath, a provider enables the prompt tracing it needs.
+- **OpenTelemetry export** - With OpenTelemetry tracing enabled, a provider can export AI spans that follow the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/).
+- **Quarkus LangChain4j integration** - When Quarkus LangChain4j is available, each provider decides which tracing defaults to supply.
 - **DevServices** - In dev and test mode, a provider can start a local instance of its platform and configure itself to use it.
 - **Dev UI** - A provider can contribute a Dev UI card linking to its platform's dashboard.
 - **Configuration prefix** - All provider configuration lives under `quarkus.ai-telemetry.<provider>.*`.
@@ -27,6 +27,8 @@ Quarkus extensions for AI observability, tracing and evaluation. Each observabil
 ## Installation
 
 Import the `quarkus-ai-telemetry-bom` to manage the versions of every provider artifact, then add the extension of the provider you want. See the provider's README for the exact dependency and its configuration, for example [Langfuse](providers/langfuse/README.md#installation).
+
+Your provider brings in [core](core/README.md) transitively. Existing applications need no dependency or configuration changes. OpenTelemetry and Quarkus LangChain4j remain optional.
 
 ```xml
 <dependencyManagement>
@@ -46,11 +48,24 @@ Import the `quarkus-ai-telemetry-bom` to manage the versions of every provider a
 
 The project was renamed from `quarkus-langfuse`. Releases up to 0.10.0 were published under the old coordinates, configuration prefix and Java packages. Run `quarkus update` to migrate a project automatically, or see [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html) for OpenRewrite recipe commands, limits and manual steps.
 
+## Module Layout
+
+The [shared extension](core/README.md) detects optional integrations at build time. [Providers](providers/README.md) use its build items to decide when to register exporters and capture defaults.
+
+```text
+core/
+├── runtime                # Extension metadata
+└── deployment             # OpenTelemetry and Quarkus LangChain4j detection
+providers/<provider>/
+├── runtime                # Provider code and configuration
+└── deployment             # Provider build steps
+```
+
 ## Documentation
 
-- [Documentation](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/index.html), including [Adding a Provider](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/adding-a-provider.html)
-- [CONTEXT.md](CONTEXT.md) for the project's design context
-- Every Maven module has its own README; start with [`providers`](providers/README.md)
+- [Reference documentation](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/index.html)
+- [Adding a Provider](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/adding-a-provider.html) for core dependencies and a build step example
+- [CONTEXT.md](CONTEXT.md#module-layout) for the full module layout and design context
 
 ## Contributors ✨
 

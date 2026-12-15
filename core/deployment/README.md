@@ -8,7 +8,8 @@ detection of optional integrations. The corresponding provider runtime modules d
 
 Inject each conditional build item as `Optional<T>` in the provider's `@BuildStep` method.
 The step can still run when the optional is empty. Check for the item before registering behavior
-that requires the integration.
+that requires the integration. See [Adding a Provider](../../docs/modules/ROOT/pages/adding-a-provider.adoc)
+for a build step that consumes both items.
 
 ## OpenTelemetry
 
