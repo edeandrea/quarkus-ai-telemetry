@@ -9,3 +9,11 @@ detection of optional integrations. The corresponding provider runtime modules d
 Inject each conditional build item as `Optional<T>` in the provider's `@BuildStep` method.
 The step can still run when the optional is empty. Check for the item before registering behavior
 that requires the integration.
+
+## OpenTelemetry
+
+Core produces `OpenTelemetryBuildItem` when Quarkus supplies `OpenTelemetrySdkBuildItem`.
+The optional is empty when the OpenTelemetry extension is absent or `quarkus.otel.enabled=false`.
+With OpenTelemetry enabled, `quarkus.otel.traces.enabled=false` leaves the item present and
+`isTracingEnabled()` returns `false`.
+Disabling the SDK at runtime with `quarkus.otel.sdk.disabled=true` leaves the build-time flag unchanged.
