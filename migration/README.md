@@ -12,21 +12,40 @@ It is not a Quarkus extension, and it is not part of the BOM.
 
 ## Status
 
-In progress. The entry-point recipe `MigrateFromQuarkusLangfuse` composes all the migration steps, in this order: `MigrateMavenDependencies` (Maven coordinates and the BOM import), `MigrateGradleDependencies` (Gradle coordinates, the platform BOM and version catalogs), `MigrateConfigKeys` and `MigrateEnvVars` (configuration), `MigratePackages` (Java and Kotlin packages) and `MigrateConfigKeyLiterals` (config keys in Java and Kotlin string literals). `MigrateConfigKeyLiterals` stays last: it is a text replacement, so the type-aware package change would skip the Java and Kotlin files if it ran after it.
+In progress. The entry-point recipe `MigrateFromQuarkusLangfuse` runs the following steps in order.
+
+1. `MigrateMavenDependencies` updates Maven coordinates and imports the BOM.
+2. `MigrateGradleDependencies` updates Gradle coordinates, the platform BOM and version catalogs.
+3. `MigrateConfigKeys` and `MigrateEnvVars` update configuration.
+4. `MigratePackages` moves Java and Kotlin types and packages, including Langfuse's LangChain4j capture classes and logging categories. The capture classes move to core even in projects that already use AI Telemetry coordinates.
+5. `MigrateConfigKeyLiterals` updates configuration keys in Java and Kotlin string literals. It runs last because text replacements discard the syntax trees needed for type and package changes.
 
 ## Usage
 
-`quarkus update` automatically runs this recipe when upgrading a project that depends on `io.quarkiverse.langfuse:quarkus-langfuse`.
+For projects that import a Quarkus platform BOM and use `io.quarkiverse.langfuse:quarkus-langfuse` 0.10.0 or earlier, `quarkus update` runs the legacy migration automatically. Check whether its bundled recipe includes the LangChain4j moves below.
 
-To run the recipe directly with the OpenRewrite build plugin (for example, if the project was already updated to the bridge extension or does not use a Quarkus platform BOM), execute:
+If you already use `io.quarkiverse.aitelemetry:quarkus-ai-telemetry-langfuse`, the legacy upgrade does not run. To migrate the classes and logging categories, run the recipe directly with the target AI Telemetry version containing these moves. Keep your current dependency coordinates. Direct execution also works for the bridge extension, projects without a platform BOM and older bundled recipes.
 
 ```shell
 mvn org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run \
-  -Drewrite.recipeArtifactCoordinates=io.quarkiverse.aitelemetry:quarkus-ai-telemetry-migration:<version> \
+  -Drewrite.recipeArtifactCoordinates='io.quarkiverse.aitelemetry:quarkus-ai-telemetry-migration:<version>' \
   -Drewrite.activeRecipes=io.quarkiverse.aitelemetry.migration.MigrateFromQuarkusLangfuse
 ```
 
-The Gradle init script, what the recipe changes, its limits and manual steps are in [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html).
+See [Migrating Langfuse Applications](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html) for the Gradle init script, recipe limits and manual steps.
+
+## LangChain4j configuration classes
+
+The recipe moves both types from `io.quarkiverse.langfuse.runtime.langchain4j` or `io.quarkiverse.aitelemetry.langfuse.langchain4j` to `io.quarkiverse.aitelemetry.core.langchain4j`. Apply the same changes by hand if you skip the recipe.
+
+| Removed class | Core class |
+| --- | --- |
+| `LangfuseLangchain4jConfigBuilder` | `LangChain4jTracingConfigBuilder` |
+| `LangfuseLangchain4jConfigSourceFactory` | `LangChain4jTracingConfigSourceFactory` |
+
+Direct consumers must update imports (including static imports) and fully qualified references and recompile.
+The recipe updates package and class logging categories, including `quarkus.log.category."io.quarkiverse.aitelemetry.core.langchain4j".level` as the new package key.
+Keep explicit `quarkus.langchain4j.*` settings. Manually update diagnostic checks for the source name from `LangfuseLangchain4jConfigSource` to `LangChain4jTracingConfigSource`.
 
 ## Versioning
 

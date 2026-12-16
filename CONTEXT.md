@@ -27,7 +27,7 @@ quarkus-ai-telemetry-parent/
 ├── providers/                       # quarkus-ai-telemetry-providers-parent
 │   └── <provider>/                  # quarkus-ai-telemetry-<provider>-parent (today: langfuse)
 ├── langfuse-legacy-bridge/          # Legacy coordinates for quarkus update
-├── migration                        # quarkus-ai-telemetry-migration (OpenRewrite recipe for users of quarkus-langfuse)
+├── migration                        # quarkus-ai-telemetry-migration (OpenRewrite recipe for legacy and current Langfuse users)
 ├── integration-tests/               # quarkus-ai-telemetry-integration-tests
 │   └── providers/                   # quarkus-ai-telemetry-integration-tests-providers
 │       └── <provider>/              # quarkus-ai-telemetry-integration-tests-<provider> (shared IT config)
@@ -40,7 +40,7 @@ The [core](core/README.md) and [provider](providers/README.md) module READMEs de
 
 Each provider depends on [core runtime](core/runtime/README.md) and its build processor depends on [core deployment](core/deployment/README.md). Applications get core transitively through their provider, with no new settings or dependencies to declare.
 
-Core reports OpenTelemetry availability and build-time tracing state separately from Quarkus LangChain4j availability. Providers consume optional build items and apply their own configuration. For example, Langfuse can export spans without LangChain4j and supplies capture defaults only when LangChain4j is available and Langfuse tracing is enabled.
+Core reports OpenTelemetry availability and build-time tracing state separately from Quarkus LangChain4j availability. Providers consume optional build items and apply their own configuration. Langfuse requests capture defaults whenever it enables trace export. Core checks LangChain4j availability, so export works without LangChain4j.
 
 At runtime, `GenAiMessageAttributes` resolves input and output from the original OpenTelemetry span attributes. `AiSpanFilter` selects GenAI spans, any additional provider matches and their ancestors in the current batch. Providers own message rendering, additional matching rules, filter settings and export.
 
@@ -49,11 +49,11 @@ At runtime, `GenAiMessageAttributes` resolves input and output from the original
 Core maps `quarkus.ai-telemetry.*` without requiring credentials, a provider or either optional integration.
 Providers [inherit individual defaults](docs/modules/ROOT/pages/adding-a-provider.adoc) through same-phase property expressions.
 An explicit provider value wins over a shared value, which in turn wins over the built-in default.
-The example provider in the core tests demonstrates inheritance. Langfuse still uses its own settings.
+Langfuse inherits `quarkus.ai-telemetry.otel.enabled` for both export targets. Its Dev Services settings and runtime span filter remain provider-specific.
 
 - At build time, `AiTelemetryBuildTimeConfig` supplies Dev Services enablement and sharing and the OpenTelemetry export preference. Quarkus can still disable Dev Services or tracing independently.
 - At runtime, `AiTelemetryConfig` supplies the span filter. Providers own filtering and export.
-- The build-time `langchain4j.tracing.defaults-enabled` switch applies across the application. Providers check it before registering capture defaults. Explicit LangChain4j settings take precedence.
+- The build-time `langchain4j.tracing.defaults-enabled` switch applies across the application. Core collects `LangChain4jTracingDefaultsRequestBuildItem` requests and registers at most one capture source. It does not recheck the shared export preference because a provider can explicitly opt in. Explicit LangChain4j settings take precedence.
 
 Keep connection details, credentials, ingestion endpoints, Dev Services names and API operation limits with the provider. They identify a destination, discovery label or API contract.
 Langfuse's connect and read timeouts each fall back to its one-minute client timeout. Share these settings only when another client uses the same semantics and fallback rules.

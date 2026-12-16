@@ -10,15 +10,19 @@ import io.smallrye.config.WithDefault;
 @ConfigGroup
 public interface LangfuseOtelBuildTimeConfig {
     /**
-     * Whether to configure trace export to Langfuse when {@code quarkus-opentelemetry}
-     * is installed and tracing is enabled at build time. If Quarkus LangChain4j is also
-     * available, enabling this integration supplies defaults for capturing prompts,
-     * completions, tool arguments and tool results.
+     * Whether to configure trace export to Langfuse. Inherits {@code quarkus.ai-telemetry.otel.enabled}
+     * unless explicitly set to {@code true} or {@code false} for Langfuse.
      * <p>
-     * Defaults to the value of {@code quarkus.otel.enabled}, falling back to {@code true}
-     * if that property is not set.
+     * Both export targets require {@code quarkus-opentelemetry} and tracing enabled at build time.
+     * Setting either {@code quarkus.otel.enabled} or {@code quarkus.otel.traces.enabled} to {@code false}
+     * prevents trace export even when Langfuse explicitly opts in.
+     * <p>
+     * Both targets request application-wide capture defaults from AI Telemetry when export is enabled.
+     * Core supplies them when Quarkus LangChain4j is available and
+     * {@code quarkus.ai-telemetry.langchain4j.tracing.defaults-enabled} is true.
+     * Disabling Langfuse export leaves requests from other providers in effect.
      */
-    @WithDefault("${quarkus.otel.enabled:true}")
+    @WithDefault("${quarkus.ai-telemetry.otel.enabled}")
     boolean enabled();
 
     /**

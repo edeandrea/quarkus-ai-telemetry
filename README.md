@@ -19,16 +19,16 @@ Quarkus extensions for AI observability, tracing and evaluation. Each observabil
 ## Shared Concepts
 
 - **OpenTelemetry export** - With OpenTelemetry tracing enabled, a provider can export AI spans that follow the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/).
-- **Quarkus LangChain4j integration** - When Quarkus LangChain4j is available, each provider decides which tracing defaults to supply.
+- **Quarkus LangChain4j integration** - When Quarkus LangChain4j is available, core supplies [application-wide capture defaults](providers/langfuse/README.md#quarkus-langchain4j-integration) at the request of tracing providers. Prompts, completions, tool arguments and tool results may be visible to every exporter receiving those spans.
 - **DevServices** - In dev and test mode, a provider can start a local instance of its platform and configure itself to use it.
 - **Dev UI** - A provider can contribute a Dev UI card linking to its platform's dashboard.
-- **Configuration** - Providers can inherit [shared defaults](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/all-config.html) under `quarkus.ai-telemetry.*` and override them under `quarkus.ai-telemetry.<provider>.*`. Langfuse still uses its [own settings](providers/langfuse/README.md) and ignores the shared defaults.
+- **Configuration** - Providers can inherit [shared defaults](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/all-config.html) under `quarkus.ai-telemetry.*` and override them under `quarkus.ai-telemetry.<provider>.*`. [Langfuse](providers/langfuse/README.md) inherits `quarkus.ai-telemetry.otel.enabled` for trace export.
 
 ## Installation
 
 Import the `quarkus-ai-telemetry-bom` to manage the versions of every provider artifact, then add the extension of the provider you want. See the provider's README for the exact dependency and its configuration, for example [Langfuse](providers/langfuse/README.md#installation).
 
-Your provider brings in [core](core/README.md) transitively. Existing applications need no dependency or configuration changes. OpenTelemetry and Quarkus LangChain4j remain optional.
+Your provider brings in [core](core/README.md) transitively. OpenTelemetry and Quarkus LangChain4j remain optional.
 
 ```xml
 <dependencyManagement>
@@ -44,13 +44,13 @@ Your provider brings in [core](core/README.md) transitively. Existing applicatio
 </dependencyManagement>
 ```
 
-## Migrating from `quarkus-langfuse`
+## Migrating Langfuse Applications
 
-The project was renamed from `quarkus-langfuse`. Releases up to 0.10.0 were published under the old coordinates, configuration prefix and Java packages. Run `quarkus update` to migrate a project automatically, or see [Migrating from quarkus-langfuse](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html) for OpenRewrite recipe commands, limits and manual steps.
+Run `quarkus update` to migrate from `quarkus-langfuse` 0.10.0 or earlier. If you already use AI Telemetry and reference the former Langfuse LangChain4j configuration classes, [run the OpenRewrite recipe directly](migration/README.md#usage) or [migrate by hand](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/langfuse/migrating-from-quarkus-langfuse.html#langchain4j-types) and recompile.
 
 ## Module Layout
 
-The [shared extension](core/README.md) detects optional integrations at build time. [Providers](providers/README.md) use its build items to decide when to register exporters and capture defaults. At runtime, providers can use core to resolve GenAI messages and select AI spans with their ancestors from each export batch.
+The [shared extension](core/README.md) detects optional integrations at build time. [Providers](providers/README.md) use its build items to decide when to register exporters and request capture defaults. At runtime, providers can use core to resolve GenAI messages and select AI spans with their ancestors from each export batch.
 
 ```text
 core/
