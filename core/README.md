@@ -6,8 +6,9 @@ Part of [Quarkus AI Telemetry](../README.md).
 Core detects optional integrations and defines shared defaults under `quarkus.ai-telemetry.*`.
 Applications add only their chosen provider. Each provider decides which defaults to adopt.
 Langfuse still uses its own settings.
+Each provider decides how to render messages, which additional spans to match and when to filter.
 
-- [Runtime](runtime/README.md) supplies the extension metadata and span filter default.
+- [Runtime](runtime/README.md) supplies extension metadata and the span filter default, resolves GenAI messages and selects AI spans with their ancestors.
 - [Deployment](deployment/README.md) supplies build-time defaults and build items for optional integrations.
 
 The [BOM](../bom/README.md) manages both JARs.

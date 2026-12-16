@@ -50,11 +50,11 @@ The project was renamed from `quarkus-langfuse`. Releases up to 0.10.0 were publ
 
 ## Module Layout
 
-The [shared extension](core/README.md) detects optional integrations at build time. [Providers](providers/README.md) use its build items to decide when to register exporters and capture defaults.
+The [shared extension](core/README.md) detects optional integrations at build time. [Providers](providers/README.md) use its build items to decide when to register exporters and capture defaults. At runtime, providers can use core to resolve GenAI messages and select AI spans with their ancestors from each export batch.
 
 ```text
 core/
-├── runtime                # Extension metadata and runtime span filter default
+├── runtime                # Extension metadata, span filter default, GenAI message handling and AI span filtering
 └── deployment             # Build-time defaults and optional integration detection
 providers/<provider>/
 ├── runtime                # Provider code and configuration
@@ -64,7 +64,7 @@ providers/<provider>/
 ## Documentation
 
 - [Reference documentation](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/index.html)
-- [Adding a Provider](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/adding-a-provider.html) for core dependencies and a build step example
+- [Adding a Provider](https://docs.quarkiverse.io/quarkus-ai-telemetry/dev/adding-a-provider.html) for core dependencies, build steps, message rendering and span selection
 - [CONTEXT.md](CONTEXT.md#module-layout) for the full module layout and design context
 
 ## Contributors ✨

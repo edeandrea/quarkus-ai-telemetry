@@ -5,7 +5,20 @@ Part of [Quarkus AI Telemetry Core](../README.md).
 Provider runtime modules depend on `quarkus-ai-telemetry-core`. Its generated extension descriptor
 points Quarkus to the [deployment module](../deployment/README.md) at the same version.
 
-The extension is unlisted and declares no capabilities or beans.
+The extension is unlisted and declares no capabilities or beans. OpenTelemetry remains optional.
 `AiTelemetryConfig` maps `quarkus.ai-telemetry.otel.span-filter` at runtime.
 Providers can inherit this `SpanFilterType` setting to select AI spans and their ancestors (`AI_ONLY`, the default)
-or all spans (`ALL`). Each provider implements its own filtering.
+or all spans (`ALL`). Each provider decides when to apply the filter.
+
+Providers that use OpenTelemetry can pass the original span attributes to
+[`GenAiMessageAttributes`](src/main/java/io/quarkiverse/aitelemetry/core/otel/GenAiMessageAttributes.java).
+`resolveInput` and `resolveOutput` return `Optional<Value<?>>` independently. Each provider decides how
+to render structured values and strings.
+
+[`AiSpanFilter`](src/main/java/io/quarkiverse/aitelemetry/core/otel/AiSpanFilter.java) selects spans with
+a `gen_ai.*` attribute other than `gen_ai.conversation.id`. Providers can pass an additional predicate to
+`filterWithAncestors` to include their own matches. Both overloads include ancestors from the same trace
+and batch, returning each selected span once in batch order.
+
+See [Adding a Provider](../../docs/modules/ROOT/pages/adding-a-provider.adoc) for optional dependencies,
+tracing checks and examples of message rendering and span selection.

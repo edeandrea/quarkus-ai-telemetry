@@ -22,7 +22,7 @@ The project was renamed from `quarkus-langfuse` to `quarkus-ai-telemetry` in [#1
 quarkus-ai-telemetry-parent/
 ├── bom                              # quarkus-ai-telemetry-bom (parentless; manages the runtime and deployment artifacts)
 ├── core/                            # quarkus-ai-telemetry-core-parent
-│   ├── runtime                      # quarkus-ai-telemetry-core (extension metadata and span filter default)
+│   ├── runtime                      # quarkus-ai-telemetry-core (extension metadata, span filter default, GenAI message handling and AI span filtering)
 │   └── deployment                   # quarkus-ai-telemetry-core-deployment (build-time defaults and detection)
 ├── providers/                       # quarkus-ai-telemetry-providers-parent
 │   └── <provider>/                  # quarkus-ai-telemetry-<provider>-parent (today: langfuse)
@@ -36,11 +36,13 @@ quarkus-ai-telemetry-parent/
 
 The [core](core/README.md) and [provider](providers/README.md) module READMEs describe each module and link to its parent. See the [Langfuse context](providers/langfuse/CONTEXT.md) for the provider's client, Testcontainers, runtime and deployment modules.
 
-## Shared Detection
+## Shared Core
 
 Each provider depends on [core runtime](core/runtime/README.md) and its build processor depends on [core deployment](core/deployment/README.md). Applications get core transitively through their provider, with no new settings or dependencies to declare.
 
 Core reports OpenTelemetry availability and build-time tracing state separately from Quarkus LangChain4j availability. Providers consume optional build items and apply their own configuration. For example, Langfuse can export spans without LangChain4j and supplies capture defaults only when LangChain4j is available and Langfuse tracing is enabled.
+
+At runtime, `GenAiMessageAttributes` resolves input and output from the original OpenTelemetry span attributes. `AiSpanFilter` selects GenAI spans, any additional provider matches and their ancestors in the current batch. Providers own message rendering, additional matching rules, filter settings and export.
 
 ## Configuration Ownership
 
