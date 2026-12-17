@@ -179,43 +179,106 @@ An explicit provider value overrides the expression. Otherwise the expression re
 See xref:all-config.adoc[All Configuration Options] for the defaults.
 
 The examples below adapt the mappings from core's test provider for use in a Quarkus extension.
-Langfuse uses this pattern for `otel.enabled`. Its Dev Services settings and runtime span filter remain provider-specific.
+Langfuse uses this pattern for `devservices.enabled`, `devservices.shared` and `otel.enabled`. Its runtime span filter remains provider-specific.
 
 === Build Time
 
 In the deployment module, reference the Dev Services and tracing defaults from `io.quarkiverse.aitelemetry.core.deployment.config.AiTelemetryBuildTimeConfig`.
+Extend `io.quarkiverse.aitelemetry.core.deployment.config.ProviderDevServicesConfig` to inherit `enabled` and `shared` independently.
+Override `serviceName()` with a default specific to your provider. There is no global service name.
 
 [source,java]
 ----
 @ConfigRoot(phase = ConfigPhase.BUILD_TIME)
 @ConfigMapping(prefix = "quarkus.ai-telemetry.example")
 public interface ExampleBuildTimeConfig {
+    /** Dev Services settings for the example provider. */
     DevServices devservices();
 
+    /** Trace export settings for the example provider. */
     OpenTelemetry otel();
 
     @ConfigGroup
-    interface DevServices {
-        @WithDefault("${quarkus.ai-telemetry.devservices.enabled}")
-        boolean enabled();
-
-        @WithDefault("${quarkus.ai-telemetry.devservices.shared}")
-        boolean shared();
+    interface DevServices extends ProviderDevServicesConfig {
+        /** The label value used to find a shared example container in dev mode. */
+        @Override
+        @WithDefault("example")
+        String serviceName();
     }
 
     @ConfigGroup
     interface OpenTelemetry {
+        /** Whether the example provider should export traces. */
         @WithDefault("${quarkus.ai-telemetry.otel.enabled}")
         boolean enabled();
     }
 }
 ----
 
-* Gate the Dev Services processor with `@BuildSteps(onlyIfNot = IsProduction.class, onlyIf = DevServicesConfig.Enabled.class)`.
-Check the provider's `devservices().enabled()` before startup and use `devservices().shared()` for container lookup in dev mode.
-An enabled provider cannot override `quarkus.devservices.enabled=false`.
-* Register trace export only when the provider's `otel().enabled()` is true and the `OpenTelemetryAvailableBuildItem` is present with tracing enabled.
+Register trace export only when the provider's `otel().enabled()` is true and the `OpenTelemetryAvailableBuildItem` is present with tracing enabled.
 The core default `${quarkus.otel.enabled:true}` can evaluate to true even without the extension, so always check the build item.
+
+==== Register Dev Services
+
+Return one `io.quarkiverse.aitelemetry.core.deployment.ProviderDevServicesBuildItem` from the provider's deployment module.
+Choose the runtime property that tells the client which server to contact. Pass its full name to `connectionProperty` without reading its value at build time.
+For example, Langfuse passes `LangfuseConfig.BASE_URL_KEY` (`quarkus.ai-telemetry.langfuse.base-url`). Project keys authenticate requests but do not select a server.
+Capture dependencies such as the Compose project in the callback.
+
+[source,java]
+----
+@BuildStep
+ProviderDevServicesBuildItem registerExampleDevServices(ExampleBuildTimeConfig config,
+        LaunchModeBuildItem launchMode, DevServicesComposeProjectBuildItem composeProject) {
+    var services = config.devservices();
+
+    return ProviderDevServicesBuildItem.builder()
+            .feature("example-dev-service")
+            .config(services)
+            .connectionProperty("quarkus.ai-telemetry.example.base-url")
+            .discovery(() -> discoverOrCreateExampleService(composeProject, services, launchMode.getLaunchMode()))
+            .build();
+}
+----
+
+Core excludes production with `onlyIfNot = IsProduction.class` and requires `onlyIf = DevServicesConfig.Enabled.class`.
+It registers each feature in dev and test modes when Quarkus Dev Services is enabled, even if that provider later skips discovery.
+An explicit provider opt-in can override the AI Telemetry default but cannot override `quarkus.devservices.enabled=false`.
+
+Core evaluates each registration independently and stops at the first failed check.
+
+. The provider's effective `enabled()` must be true.
+. The application must leave the connection property unset or empty in the active profile.
+`ConfigUtils.isPropertyPresent` treats an expression as a configured connection before expansion.
+. The container runtime must be available. Otherwise core logs a warning and skips the callback.
+
+==== Discover or Start a Service
+
+Keep locator calls and container configuration inside the provider's discovery callback.
+For example, Langfuse uses the following lookup with its web settings, label and launch mode.
+
+[source,java]
+----
+var web = devServicesConfig.langfuse();
+var port = web.port();
+
+var address = ContainerLocator.locateContainerWithLabels(port, DEV_SERVICE_LABEL)
+        .locateContainer(devServicesConfig.serviceName(), devServicesConfig.shared(), launchMode)
+        .or(() -> ComposeLocator.locateContainer(composeProjectBuildItem, List.of(web.imageName()), port, launchMode,
+                false));
+----
+
+`ContainerLocator` checks labels only in dev mode with sharing enabled.
+The lazy Compose fallback runs in dev or test mode when label lookup is skipped or finds no match.
+Both locators use the internal port. Publish the mapped host port to clients.
+
+Return one `DevServicesResultBuildItem` with the registered feature name.
+For a match, use `discovered()` with the external container ID. Otherwise use `owned()` with the provider's service name, a lazy `startable` supplier and a `serviceConfig` that compares the effective stack settings by value.
+Quarkus manages startup, reuse and shutdown of the owned service.
+
+Supply connection defaults at runtime so they cannot suppress discovery on reload.
+Langfuse uses `configProvider` for its own stack. For a discovered service, it keeps the dashboard link on the result and supplies the URL and credentials through `DevServicesAdditionalConfigBuildItem` for the current discovery only.
+This keeps a new application URL from inheriting the previous service's keys.
 
 === Runtime
 

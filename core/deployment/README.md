@@ -6,9 +6,24 @@ Provider deployment modules depend on `quarkus-ai-telemetry-core-deployment` to 
 detection of optional integrations. The corresponding provider runtime modules depend on
 [core runtime](../runtime/README.md).
 
-`AiTelemetryBuildTimeConfig` defines defaults for Dev Services startup, container sharing and trace export.
-These settings leave detection unchanged. See [Adding a Provider](../../docs/modules/ROOT/pages/adding-a-provider.adoc)
-for examples of inheriting defaults.
+`AiTelemetryBuildTimeConfig` defines defaults for Dev Services startup, label lookup in dev mode and trace export.
+These settings leave detection unchanged. Extend `ProviderDevServicesConfig` in the provider's
+`devservices` group to inherit both Dev Services flags. Override `serviceName()` with the provider's
+own `@WithDefault`. See [Adding a Provider](../../docs/modules/ROOT/pages/adding-a-provider.adoc)
+for an example.
+
+## Dev Services
+
+Return one `ProviderDevServicesBuildItem` from your provider's build step. Supply the feature name,
+the mapped Dev Services group, the full name of the client's endpoint property and a lazy discovery callback.
+Keep locator calls, container settings and construction of the Quarkus service result in the callback.
+
+Core consumes these registrations in dev and test modes when Quarkus enables Dev Services.
+It registers each feature separately from its service result. For each provider, core checks
+enablement, the application connection and runtime availability in order. Only eligible providers
+run discovery. A configured connection for one provider leaves the others free to start.
+
+## Optional integrations
 
 Inject each conditional build item as `Optional<T>` in the provider's `@BuildStep` method.
 The step can still run when the optional is empty. Check for the item before registering behavior

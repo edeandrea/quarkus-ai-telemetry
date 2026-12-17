@@ -12,7 +12,7 @@ Quarkus extensions do their build-time work in a separate deployment module so t
 
 - `LangfuseProcessor`, the `@BuildStep` class that registers the synthetic CDI beans, the ServiceLoader provider for native image, LangChain4j support and the OpenTelemetry span export configuration
 - Build-time configuration in `io.quarkiverse.aitelemetry.langfuse.deployment.config`
-- Dev Services in `...deployment.devservices`, which start the Langfuse stack and configure the extension to use it
+- Dev Services in `...deployment.devservices`, which discover or start a Langfuse stack and configure the extension to use it
 - The Dev UI card in `...deployment.devui`
 - Extension tests under `src/test`, which use WireMock and the Quarkus extension test framework
 
@@ -20,7 +20,9 @@ The classes of the [testcontainers](../testcontainers/README.md) module are unpa
 
 ## How it relates
 
-Published to Maven Central and managed by the [BOM](../../../bom/README.md). It depends on the runtime, client and testcontainers modules and on [core deployment](../../../core/deployment/README.md) for optional build items.
+Published to Maven Central and managed by the [BOM](../../../bom/README.md). It depends on the runtime, client and testcontainers modules and on [core deployment](../../../core/deployment/README.md) for Dev Services and optional integrations.
+
+`LangfuseDevServicesProcessor` produces a `ProviderDevServicesBuildItem` with the Langfuse feature, settings, base URL property name and discovery callback. Core registers the feature and decides whether to invoke the callback. An application-supplied `quarkus.ai-telemetry.langfuse.base-url` skips discovery and startup. Langfuse owns label and Compose discovery, stack configuration and the Dev UI link.
 
 `quarkus.ai-telemetry.langfuse.otel.enabled` defaults to `quarkus.ai-telemetry.otel.enabled`. Both exporter steps require `quarkus.ai-telemetry.langfuse.otel.enabled=true` and a present `OpenTelemetryAvailableBuildItem` with tracing enabled. The export target selects the OTLP configuration builder (`LANGFUSE_ONLY`) or the dedicated span processor (`ALL`).
 
