@@ -1,4 +1,4 @@
-package io.quarkiverse.aitelemetry.langfuse.otel;
+package io.quarkiverse.aitelemetry.core.otel;
 
 import java.util.Collection;
 
@@ -6,11 +6,11 @@ import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 
-sealed abstract class DelegatingSpanExporter implements SpanExporter
-        permits FailureLoggingSpanExporter, FilteringAISpanExporter, LangfuseAttributeEnrichingSpanExporter {
+abstract sealed class DelegatingSpanExporter implements SpanExporter
+        permits FailureLoggingSpanExporter, OtlpSpanExportPipeline {
     private final SpanExporter delegate;
 
-    protected DelegatingSpanExporter(SpanExporter delegate) {
+    DelegatingSpanExporter(SpanExporter delegate) {
         this.delegate = delegate;
     }
 
@@ -31,6 +31,6 @@ sealed abstract class DelegatingSpanExporter implements SpanExporter
 
     @Override
     public void close() {
-        this.delegate.close();
+        delegate.close();
     }
 }

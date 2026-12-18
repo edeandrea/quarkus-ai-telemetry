@@ -22,6 +22,7 @@ class BothIntegrationsAbsentTests extends BaseAiTelemetryTests {
     @RegisterExtension
     static final QuarkusExtensionTest extensionTest = withTracingConsumer(state -> assertThat(state)
             .isEmpty())
+            .addBuildChainCustomizer(chain -> ExampleExporters.registerIneligibleExporters(chain))
             .addBuildChainCustomizer(BaseAiTelemetryTests::registerCaptureRequest)
             .addBuildChainCustomizer(chain -> registerCaptureConsumer(chain, 1, 0))
             .addBuildChainCustomizer(chain -> registerLangChain4jConsumer(chain, marker -> assertThat(marker)
@@ -61,6 +62,7 @@ class BothIntegrationsAbsentTests extends BaseAiTelemetryTests {
                     .containsKeys("quarkus.ai-telemetry.devservices.enabled",
                             "quarkus.ai-telemetry.devservices.shared",
                             "quarkus.ai-telemetry.otel.enabled",
+                            "quarkus.ai-telemetry.otel.export-target",
                             "quarkus.ai-telemetry.langchain4j.tracing.defaults-enabled");
             context.produce(new BuildTimeConfigConsumerBuildItem());
         })

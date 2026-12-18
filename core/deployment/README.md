@@ -31,6 +31,10 @@ that requires the integration.
 
 ## OpenTelemetry
 
+Providers can inherit `quarkus.ai-telemetry.otel.export-target` at build time independently of `otel.enabled`.
+The default `ADDITIONAL_EXPORTER` adds a dedicated exporter alongside the application's exporters.
+`DEFAULT_EXPORTER` selects the built-in Quarkus OTLP exporter for one active provider.
+
 Core produces `OpenTelemetryAvailableBuildItem` when Quarkus supplies `OpenTelemetrySdkBuildItem`.
 The optional is empty when the OpenTelemetry extension is absent or `quarkus.otel.enabled=false`.
 With OpenTelemetry enabled, `quarkus.otel.traces.enabled=false` leaves the item present and
@@ -43,8 +47,15 @@ Core produces `LangChain4jAvailableBuildItem` when the combined index contains t
 `io.quarkiverse.langchain4j.RegisterAiService` annotation type. The marker is present even if the
 application declares no AI services. Detection is independent of OpenTelemetry and its tracing settings.
 
-To request [capture defaults](../runtime/README.md), produce one
-`LangChain4jTracingDefaultsRequestBuildItem` when the provider enables trace export.
+Produce a [`ProviderOtlpExporterBuildItem`](src/main/java/io/quarkiverse/aitelemetry/core/deployment/ProviderOtlpExporterBuildItem.java) for each provider.
+Use `defaultExporter()` with a configuration builder or `additionalExporter()` with a destination provider.
+Core rejects competing active defaults, registers a processor per additional destination and, by default,
+one conversation ID processor across both targets. Disable the latter with
+`quarkus.ai-telemetry.otel.propagate-conversation-id=false` at build time.
+
+To request [capture defaults](../runtime/README.md), set `requestLangChain4jTracingDefaults(true)`
+on the exporter builder. Core produces one `LangChain4jTracingDefaultsRequestBuildItem`
+per active opt-in and accepts independent requests from other integrations.
 Core registers `LangChain4jTracingConfigBuilder` once for all requests when Quarkus LangChain4j
 is present, OpenTelemetry tracing is enabled and
 `quarkus.ai-telemetry.langchain4j.tracing.defaults-enabled` is true.

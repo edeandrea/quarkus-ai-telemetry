@@ -54,7 +54,7 @@ If you set neither, the built-in default applies.
 
 === Trace Export
 
-Langfuse inherits `quarkus.ai-telemetry.otel.enabled` for xref:langfuse/opentelemetry.adoc[both export targets], `ALL` and `LANGFUSE_ONLY`.
+Langfuse inherits `quarkus.ai-telemetry.otel.enabled` for xref:langfuse/opentelemetry.adoc[both export targets], `ADDITIONAL_EXPORTER` and `DEFAULT_EXPORTER`.
 The shared preference defaults to `${quarkus.otel.enabled:true}`.
 
 [source,properties]
@@ -73,7 +73,29 @@ quarkus.ai-telemetry.langfuse.otel.enabled=true
 Both settings take effect at build time and require OpenTelemetry tracing for export.
 Enabling Langfuse also requests capture defaults, even when the shared export preference is off.
 
+Providers can also inherit `quarkus.ai-telemetry.otel.export-target` at build time.
+The default `ADDITIONAL_EXPORTER` adds a dedicated exporter. `DEFAULT_EXPORTER` selects the built-in Quarkus OTLP exporter for one provider.
+Langfuse inherits this choice unless you set `quarkus.ai-telemetry.langfuse.otel.export-target`. Only one active provider can select `DEFAULT_EXPORTER`.
+
 WARNING: Prompts, completions, tool arguments and tool results may be visible to every exporter receiving those spans. See xref:langfuse/opentelemetry.adoc#langchain4j-capture[how to control capture independently of export].
+
+[[conversation-id-propagation]]
+=== Conversation ID Propagation
+
+With OpenTelemetry tracing enabled and at least one active provider, core checks `gen_ai.conversation.id` when each span starts.
+If the span already has an ID, core keeps it. Otherwise, core copies the ID from parent baggage if one is available.
+This happens by default for both export targets, including `DEFAULT_EXPORTER` (formerly `LANGFUSE_ONLY`).
+Every exporter receiving the span can see the ID, even when LangChain4j capture is off.
+
+To disable this copy for the entire application, set the following property at build time.
+
+[source,properties]
+----
+quarkus.ai-telemetry.otel.propagate-conversation-id=false
+----
+
+This leaves trace export, capture settings and IDs supplied by other instrumentation intact.
+There is no provider-specific override.
 
 [[_dev_services_and_span_filtering]]
 === Dev Services
@@ -102,12 +124,20 @@ See xref:langfuse/development.adoc#devservices[Langfuse Dev Services] for discov
 
 === Span Filtering
 
-Langfuse still uses its own runtime span filter. The following example selects all spans by default and limits `example`, a test-only provider, to AI spans and their ancestors.
+The additional Langfuse exporter inherits the runtime span filter from core. The default is `AI_ONLY`.
+To send every sampled span through participating additional exporters, set the shared runtime default.
 
 [source,properties]
 ----
 quarkus.ai-telemetry.otel.span-filter=ALL
-quarkus.ai-telemetry.example.otel.span-filter=AI_ONLY
+----
+
+To keep that default for other providers and limit Langfuse to AI spans and their ancestors, override the Langfuse setting.
+
+[source,properties]
+----
+quarkus.ai-telemetry.otel.span-filter=ALL
+quarkus.ai-telemetry.langfuse.otel.span-filter=AI_ONLY
 ----
 
 See xref:all-config.adoc[All Configuration Options] for the defaults, configuration phases and application-wide LangChain4j preference.
@@ -132,7 +162,11 @@ Import the `quarkus-ai-telemetry-bom` to manage the versions of every provider a
 ----
 
 Your provider brings in core transitively.
-See the provider's documentation for installation, configuration and usage, for example xref:langfuse/index.adoc#_installation[Langfuse].
+OpenTelemetry is optional so applications can use provider APIs without installing an application-wide tracing SDK.
+
+*For full tracing support, add `io.quarkus:quarkus-opentelemetry` to your application.*
+Providers need it to export spans, even when the provider's export preference is enabled.
+See the xref:langfuse/index.adoc#_installation[Langfuse installation examples] for Maven and Gradle.
 
 NOTE: See the xref:langfuse/migrating-from-quarkus-langfuse.adoc[migration guide] if you use the legacy `quarkus-langfuse` dependency or reference Langfuse's former LangChain4j configuration classes.
 
